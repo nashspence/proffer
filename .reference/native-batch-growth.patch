@@ -1,0 +1,2204 @@
+diff --git a/packages/riverhog-growth-contracts/src/riverhog_growth_contracts/__init__.py b/packages/riverhog-growth-contracts/src/riverhog_growth_contracts/__init__.py
+index dfbe2bd3..dbbbe0c5 100644
+--- a/packages/riverhog-growth-contracts/src/riverhog_growth_contracts/__init__.py
++++ b/packages/riverhog-growth-contracts/src/riverhog_growth_contracts/__init__.py
+@@ -20,6 +20,21 @@ FORMAT = "riverhog-growth-declarations/v1"
+ COST_MODEL = "riverhog-primitive-growth-costs/v1"
+ _NAME = re.compile(r"[a-z][a-z0-9_-]*\Z")
+ F = TypeVar("F", bound=Callable[..., Any])
++# This closed algebra is coordinatewise monotone on its admitted nonnegative
++# domain. Keep this admission separate from dispatch: adding an operator must
++# not silently authorize evaluating a child at dominating input dimensions.
++_MONOTONE_OPS = frozenset(
++    {
++        "constant",
++        "dimension",
++        "sum",
++        "product",
++        "maximum",
++        "log2_ceil",
++        "delegate",
++        "delegate_upper",
++    }
++)
+ 
+ 
+ def _unit(value: Unit) -> Unit:
+@@ -58,9 +73,24 @@ def _product_units(values: tuple[Unit, ...], *, _work: _NumericWork | None = Non
+ 
+ @dataclass(frozen=True, slots=True)
+ class Expression:
+-    """A closed arithmetic tree; expressions never execute strings or callbacks."""
++    """A closed arithmetic tree; expressions never execute strings or callbacks.
++
++    ``delegate`` requires identical exact child inputs. ``delegate_upper``
++    retains exact invocation multiplicity, adds a source-owned call limit, and
++    admits heterogeneous child inputs dominated by its complete argument map.
++    Its result is an upper envelope, never an equality or an execution grant.
++    """
+ 
+-    op: Literal["constant", "dimension", "sum", "product", "maximum", "log2_ceil", "delegate"]
++    op: Literal[
++        "constant",
++        "dimension",
++        "sum",
++        "product",
++        "maximum",
++        "log2_ceil",
++        "delegate",
++        "delegate_upper",
++    ]
+     terms: tuple[Expression, ...] = ()
+     name: str = ""
+     value: int = 0
+@@ -103,11 +133,11 @@ class Expression:
+             valid = len(self.terms) == 1 and not (
+                 self.name or self.value or self.unit or self.metric or self.arguments
+             )
+-        elif self.op == "delegate":
++        elif self.op in {"delegate", "delegate_upper"}:
+             valid = (
+                 bool(_NAME.fullmatch(self.name))
+                 and bool(_NAME.fullmatch(self.metric))
+-                and len(self.terms) == 1
++                and len(self.terms) == (2 if self.op == "delegate_upper" else 1)
+                 and not (self.value or self.unit)
+             )
+         else:
+@@ -131,7 +161,7 @@ class Expression:
+             if _work is not None:
+                 _work.source_record(self, Expression, "source_projection_dimension", retain=True)
+             return {"op": self.op, "name": self.name}
+-        if self.op == "delegate":
++        if self.op in {"delegate", "delegate_upper"}:
+             return {
+                 "op": self.op,
+                 "name": self.name,
+@@ -143,6 +173,19 @@ class Expression:
+                         _record_tuple(self, Expression, "terms", _work)[0], _work=_work
+                     )
+                 ),
++                **(
++                    {
++                        "call_limit": (
++                            self.terms[1].project()
++                            if _work is None
++                            else Expression.project(
++                                _record_tuple(self, Expression, "terms", _work)[1], _work=_work
++                            )
++                        )
++                    }
++                    if self.op == "delegate_upper"
++                    else {}
++                ),
+                 "arguments": {
+                     name: term.project() if _work is None else Expression.project(term, _work=_work)
+                     for name, term in _record_tuple(self, Expression, "arguments", _work)
+@@ -741,6 +784,10 @@ def _expression_unit(
+         if context.source_owned:
+             work.source_record(context.declaration, Declaration, "source_unit_context", retain=True)
+         work.unit_nodes += 1
++    if expression.op not in _MONOTONE_OPS:
++        raise ValueError("growth expression is outside the closed monotone algebra")
++    if expression.op == "delegate_upper" and relation != "upper":
++        raise ValueError("growth delegate envelope requires an upper parent relation")
+     dimensions = context.dimension_units
+     if dimensions is None:
+         dimensions = _dimension_table(context)
+@@ -778,7 +825,8 @@ def _expression_unit(
+             work.source_record(expression, Expression, "source_unit_delegate", retain=True)
+         work.charge(2 * context.numeric_delegate_lookup_work + len(stack), "unit_delegate")
+         work.unit_values(units, "unit_multiplicity")
+-    if expression.name not in context.delegates or units != (COUNT,):
++    expected_units = (COUNT, COUNT) if expression.op == "delegate_upper" else (COUNT,)
++    if expression.name not in context.delegates or units != expected_units:
+         raise ValueError("growth delegate lacks an owned call-count binding")
+     if work is not None and context.source_owned:
+         work.source_record(expression, Expression, "source_unit_delegate", retain=True)
+@@ -834,6 +882,10 @@ def _literal_expression_unit(
+     if work is not None:
+         work.expression_record(expression, "unit_expression")
+         work.unit_nodes += 1
++    if expression.op not in _MONOTONE_OPS:
++        raise ValueError("growth expression is outside the closed monotone algebra")
++    if expression.op == "delegate_upper" and relation != "upper":
++        raise ValueError("growth delegate envelope requires an upper parent relation")
+     # Only the private decoded graph uses this route. Its complete delegate
+     # graph has already passed cycle/depth checks. Prove each metric body once,
+     # but check every incoming use before consulting that invocation's proof.
+@@ -870,7 +922,8 @@ def _literal_expression_unit(
+     if work is not None:
+         work.charge(2 * context.numeric_delegate_lookup_work, "unit_delegate")
+         work.unit_values(units, "unit_multiplicity")
+-    if expression.name not in context.delegates or units != (COUNT,):
++    expected_units = (COUNT, COUNT) if expression.op == "delegate_upper" else (COUNT,)
++    if expression.name not in context.delegates or units != expected_units:
+         raise ValueError("growth delegate lacks an owned call-count binding")
+     child = context.delegates[expression.name]
+     if work is not None:
+@@ -1049,15 +1102,26 @@ def _read_expression(
+     if op == "dimension":
+         row = _fields(value, {"op", "name"})
+         return Expression("dimension", name=row["name"])
+-    if op == "delegate":
+-        row = _fields(value, {"op", "name", "metric", "multiplicity", "arguments"})
++    if op in {"delegate", "delegate_upper"}:
++        row = _fields(
++            value,
++            {"op", "name", "metric", "multiplicity", "arguments"}
++            | ({"call_limit"} if op == "delegate_upper" else set()),
++        )
+         if not isinstance(row["arguments"], Mapping):
+             raise ValueError("growth delegate argument data must be a dimension mapping")
+         return Expression(
+-            "delegate",
++            op,
+             name=row["name"],
+             metric=row["metric"],
+-            terms=(_read_expression(row["multiplicity"], budget, depth=depth + 1, _work=_work),),
++            terms=(
++                _read_expression(row["multiplicity"], budget, depth=depth + 1, _work=_work),
++                *(
++                    (_read_expression(row["call_limit"], budget, depth=depth + 1, _work=_work),)
++                    if op == "delegate_upper"
++                    else ()
++                ),
++            ),
+             arguments=tuple(
+                 (name, _read_expression(term, budget, depth=depth + 1, _work=_work))
+                 for name, term in sorted(row["arguments"].items())
+@@ -1368,11 +1432,19 @@ def _execution_root_checker(
+             if work is not None:
+                 work.charge(1 + len(expression.terms) + len(expression.arguments), "composition")
+                 work.composition_nodes += 1
+-            if expression.op == "delegate":
++            if expression.op in {"delegate", "delegate_upper"}:
+                 if work is not None:
+                     work.charge(context.numeric_delegate_lookup_work, "composition_delegate")
+                 child_samples = delegates[expression.name]
+                 count = _evaluate_expression(expression.terms[0], context, row["dimensions"])
++                if expression.op == "delegate_upper":
++                    limit = _evaluate_expression(expression.terms[1], context, row["dimensions"])
++                    if work is not None:
++                        work.comparison(count, limit, "composition_call_limit")
++                    if count > limit:
++                        raise ValueError(
++                            "actual delegate multiplicity exceeds its source call limit"
++                        )
+                 if work is not None:
+                     work.arguments(expression.arguments)
+                 arguments = {
+@@ -1386,10 +1458,32 @@ def _execution_root_checker(
+                     # equality/callback work; this prepays the finite prefix.
+                     if actual_count == count:
+                         work.charge(actual_count, "original_child_comparisons")
+-                if actual_count != count or any(
+-                    sample["dimensions"] != arguments for sample in child_samples
+-                ):
++                if actual_count != count:
+                     raise ValueError("actual delegate calls contradict the declared composition")
++                for sample in child_samples:
++                    actual = sample["dimensions"]
++                    if expression.op == "delegate":
++                        if actual != arguments:
++                            raise ValueError(
++                                "actual delegate calls contradict the declared composition"
++                            )
++                        continue
++                    # Each original child has already passed its own complete
++                    # declaration, digest and primitive validation. Recheck the
++                    # live mapping here; neither observations nor an envelope
++                    # grant authority to skip a dimension or enlarge the loop.
++                    if not isinstance(actual, Mapping) or set(actual) != set(arguments):
++                        raise ValueError("actual child dimensions contradict the delegate envelope")
++                    if work is not None:
++                        work.charge(len(arguments), "original_child_envelope_comparisons")
++                    for name, limit in arguments.items():
++                        value = actual[name]
++                        if work is not None:
++                            work.comparison(value, limit, "composition_envelope")
++                        if type(value) is not int or value < 0 or value > limit:
++                            raise ValueError(
++                                "actual child dimensions contradict the delegate envelope"
++                            )
+             for term in expression.terms:
+                 recurse(recurse, term)
+             for _, argument in expression.arguments:
+@@ -1548,6 +1642,11 @@ def _evaluate_expression(
+         values = tuple(recurse(recurse, term) for term in expression.terms)
+         if work is not None and context.source_owned:
+             work.source_record(expression, Expression, "source_numeric_dispatch", retain=True)
++        if expression.op == "delegate_upper":
++            if work is not None:
++                work.comparison(values[0], values[1], "delegate_call_limit")
++            if values[0] > values[1]:
++                raise ValueError("actual delegate multiplicity exceeds its source call limit")
+         if expression.op == "sum":
+             if work is not None:
+                 work.addition(values)
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_assertion_staging.py b/packages/riverhog-provenance/src/riverhog_provenance/_assertion_staging.py
+index 1a1dce5d..55ecac9c 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_assertion_staging.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_assertion_staging.py
+@@ -407,16 +407,16 @@ def _phase_declaration(operation: str) -> Declaration:
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._assertion_staging.AssertionStaging." + operation,),
+-        scope="detached-assertion-staging-plan"
++        scope="read-only-assertion-staging-plan"
+         if planning
+         else "owner-transaction-assertion-staging-application",
+         starts_at=(
+-            "load the exact owned phase outside a transaction"
++            "load the exact owned phase under its current owner"
+             if planning
+             else "accept one admitted exact proposal inside the parent's transaction"
+         ),
+         ends_at=(
+-            "return a bounded detached proposal without changing native state"
++            "return a bounded read-only proposal without changing native state"
+             if planning
+             else "return native changes and progress while preserving the open parent transaction"
+         ),
+@@ -430,7 +430,7 @@ def _phase_declaration(operation: str) -> Declaration:
+         ),
+         conditions=(
+             *base.conditions,
+-            "The proposal is admitted under the recorded row/byte budget; planning is detached "
++            "The proposal is admitted under the recorded row/byte budget; planning is read-only "
+             "and application runs inside its owner's transaction.",
+         ),
+         invariants=(
+@@ -548,7 +548,6 @@ class AssertionStaging:
+         )
+     )
+     def prepare_admission(self) -> StageAdmission:
+-        self._detached()
+         return self._admission()
+ 
+     @declare_growth(
+@@ -582,6 +581,7 @@ class AssertionStaging:
+         return batch.after
+ 
+     def initialize(self) -> StageState:
++        self._detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -718,7 +718,6 @@ class AssertionStaging:
+         return state, prefix
+ 
+     def _load(self) -> tuple[StageState, tuple[str, bytes, str]]:
+-        self._detached()
+         return self._read_checkpoint()
+ 
+     def load(self) -> StageState:
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_correction_projection.py b/packages/riverhog-provenance/src/riverhog_provenance/_correction_projection.py
+index d7e3e5f8..b8b5f229 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_correction_projection.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_correction_projection.py
+@@ -276,16 +276,16 @@ def _phase_declaration(operation: str) -> Declaration:
+         id="riverhog-provenance.sqlite-correction-projection-"
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+-        scope="detached-correction-projection-plan"
++        scope="read-only-correction-projection-plan"
+         if planning
+         else "owner-transaction-correction-projection-application",
+         starts_at=(
+-            "load one exact retained retirement or seeding checkpoint outside a transaction"
++            "load one exact retained retirement or seeding checkpoint under its current owner"
+             if planning
+             else "accept an exact admitted retirement or seeding plan inside the parent transaction"
+         ),
+         ends_at=(
+-            "return a bounded detached row proposal without changing native state"
++            "return a bounded read-only row proposal without changing native state"
+             if planning
+             else "return native changes and progress while preserving the parent transaction"
+         ),
+@@ -298,7 +298,7 @@ def _phase_declaration(operation: str) -> Declaration:
+         conditions=(
+             *base.conditions,
+             "The exact proposal is admitted under the recorded row/byte budget; planning is "
+-            "detached and application runs inside its owner's transaction.",
++            "read-only and application runs inside its owner's transaction.",
+         ),
+         invariants=(
+             *base.invariants,
+@@ -366,7 +366,6 @@ class CorrectionWork:
+         )
+     )
+     def prepare_admission(self) -> CorrectionAdmission:
+-        self._require_detached()
+         return self._admission()
+ 
+     @declare_growth(
+@@ -397,6 +396,7 @@ class CorrectionWork:
+         return batch.after
+ 
+     def initialize(self) -> CorrectionState:
++        self._require_detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -423,7 +423,6 @@ class CorrectionWork:
+         return CorrectionState.from_json(row[1], self.operation)
+ 
+     def _read_header(self) -> CorrectionState:
+-        self._require_detached()
+         return self._read_checkpoint()
+ 
+     def load(self) -> CorrectionState:
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_correction_targets.py b/packages/riverhog-provenance/src/riverhog_provenance/_correction_targets.py
+index b2a49aa4..7939a078 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_correction_targets.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_correction_targets.py
+@@ -296,16 +296,16 @@ def _phase_declaration(operation: str) -> Declaration:
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._correction_targets.CorrectionTargets." + operation,),
+-        scope="detached-correction-targets-plan"
++        scope="read-only-correction-targets-plan"
+         if planning
+         else "owner-transaction-correction-targets-application",
+         starts_at=(
+-            "load the exact owned phase outside a transaction"
++            "load the exact owned phase under its current owner"
+             if planning
+             else "accept one admitted exact proposal inside the parent's transaction"
+         ),
+         ends_at=(
+-            "return a bounded detached proposal without changing native state"
++            "return a bounded read-only proposal without changing native state"
+             if planning
+             else "return native changes and progress while preserving the open parent transaction"
+         ),
+@@ -319,7 +319,7 @@ def _phase_declaration(operation: str) -> Declaration:
+         ),
+         conditions=(
+             *base.conditions,
+-            "The proposal is admitted under the recorded row/byte budget; planning is detached "
++            "The proposal is admitted under the recorded row/byte budget; planning is read-only "
+             "and application runs inside its owner's transaction.",
+         ),
+         invariants=(
+@@ -411,7 +411,6 @@ class CorrectionTargets:
+         )
+     )
+     def prepare_admission(self) -> TargetAdmission:
+-        self._detached()
+         return self._admission()
+ 
+     @declare_growth(
+@@ -444,6 +443,7 @@ class CorrectionTargets:
+         return batch.after
+ 
+     def initialize(self) -> TargetState:
++        self._detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -475,7 +475,6 @@ class CorrectionTargets:
+         return TargetState.from_json(row[3], self.count), row[2]
+ 
+     def _header(self) -> tuple[TargetState, str]:
+-        self._detached()
+         return self._read_checkpoint()
+ 
+     def _source_row(self, row: tuple[int, str, str]) -> None:
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_entry_preparation.py b/packages/riverhog-provenance/src/riverhog_provenance/_entry_preparation.py
+index 46c5cfea..d67c5d4d 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_entry_preparation.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_entry_preparation.py
+@@ -276,16 +276,16 @@ def _phase_declaration(operation: str) -> Declaration:
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._entry_preparation.EntryPreparation." + operation,),
+-        scope="detached-entry-preparation-plan"
++        scope="read-only-entry-preparation-plan"
+         if planning
+         else "owner-transaction-entry-preparation-application",
+         starts_at=(
+-            "load one source/prefix-bound checkpoint outside a transaction"
++            "load one source/prefix-bound checkpoint under its current owner"
+             if planning
+             else "accept one exact admitted proposal inside the owner's open transaction"
+         ),
+         ends_at=(
+-            "return a bounded detached proposal without changing native state"
++            "return a bounded read-only proposal without changing native state"
+             if planning
+             else "return native changes and progress while leaving the owner transaction open"
+         ),
+@@ -297,7 +297,8 @@ def _phase_declaration(operation: str) -> Declaration:
+         ),
+         conditions=(
+             *base.conditions[:-1],
+-            "Planning runs with the owner transaction closed; application runs with it open.",
++            "Read-only planning may share its containing owner transaction; "
++            "application requires it open.",
+             "Application receives the exact proposal admitted under the recorded row/byte budget; "
+             "the owner composes transaction control and parent publication.",
+         ),
+@@ -419,7 +420,7 @@ def _result_declaration() -> Declaration:
+         ),
+         conditions=(
+             "The exact source atom, catalog/modes and private workspace remain owned.",
+-            "The owner closes its transaction before terminal inspection.",
++            "Terminal inspection is read-only under the exact current owner.",
+             "The checkpoint and its identity/queue boundaries agree and are complete.",
+             "control_octets retains actual source/prefix/attempt/checkpoint widths.",
+         ),
+@@ -563,7 +564,6 @@ class EntryPreparation:
+         )
+     )
+     def prepare_admission(self) -> PreparationAdmission:
+-        self._detached()
+         return self._admission()
+ 
+     @declare_growth(
+@@ -591,6 +591,7 @@ class EntryPreparation:
+         return batch.after
+ 
+     def initialize(self) -> PreparationState:
++        self._detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -602,7 +603,6 @@ class EntryPreparation:
+         return state
+ 
+     def _load(self) -> tuple[PreparationState, tuple[str, bytes, str]]:
+-        self._detached()
+         row = self._one(
+             "SELECT algorithm,substr(prefix_attempt,1,?),substr(prefix_binding,1,?), "
+             "substr(prefix,1,?),substr(checkpoint,1,?) FROM journal_entry_preparation "
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_entry_replay.py b/packages/riverhog-provenance/src/riverhog_provenance/_entry_replay.py
+index a13682eb..de4ea2a5 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_entry_replay.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_entry_replay.py
+@@ -431,7 +431,15 @@ def _publication_declaration() -> Declaration:
+                 value = add(value, count(1))
+             arguments.append((item.name, value))
+         return Expression(
+-            "delegate", name=name, metric=metric, terms=(count(1),), arguments=tuple(arguments)
++            "delegate",
++            name=name,
++            metric=metric,
++            terms=(
++                count(1)
++                if name in {"plan", "application"}
++                else Expression("product", terms=(count(1), dimension("parent_commit"))),
++            ),
++            arguments=tuple(arguments),
+         )
+ 
+     bounds = (
+@@ -456,7 +464,7 @@ def _publication_declaration() -> Declaration:
+             "changed_rows",
+             COUNT,
+             "equal",
+-            count(4),
++            add(count(3), Expression("product", terms=(count(1), dimension("parent_commit")))),
+             (
+                 "Prefix header, accepted frame, current quarantine deletion and "
+                 "parent advance commit together."
+@@ -598,6 +606,11 @@ def _publication_declaration() -> Declaration:
+             " then release the warm current-frame cache"
+         ),
+         dimensions=(
++            Dimension(
++                "parent_commit",
++                SCALAR,
++                "One for standalone publication, zero inside its containing Native batch.",
++            ),
+             Dimension(
+                 "retained_rows",
+                 COUNT,
+@@ -661,8 +674,8 @@ def _publication_declaration() -> Declaration:
+                 " the cached current frame for its owner."
+             ),
+             (
+-                "The warm current-frame cache and store watermark change only after "
+-                "successful commit."
++                "The containing owner receives or rolls back the current-frame cache and "
++                "store watermark with its transaction."
+             ),
+             (
+                 "No prior source is reread or rehashed; named child work is an "
+@@ -1860,9 +1873,9 @@ def _row_transition_declaration(mode: str, row_operation: Callable[..., Any]) ->
+                 "changed_rows",
+                 COUNT,
+                 "equal",
+-                add(update, count(1)),
+-                "A successful phase publishes exactly one parent row and optionally upserts "
+-                "lifecycle extrema; the parent equality is independent of rejected helper calls.",
++                add(update, dimension("publication_calls")),
++                "A standalone phase publishes one parent row; a containing batch publishes "
++                "outside this scope. Optional lifecycle extrema remain counted here.",
+             ),
+             Bound(
+                 "returned_metadata_octets",
+@@ -2044,10 +2057,16 @@ def _advance_declaration(
+     def subtotal(metric: str, unit: tuple[tuple[str, int], ...]) -> Expression:
+         terms = tuple(
+             Expression(
+-                "delegate",
++                "delegate_upper",
+                 name=name,
+                 metric=metric,
+-                terms=(dimension(name + "_calls"),),
++                terms=(
++                    dimension(name + "_calls"),
++                    count(1)
++                    if name
++                    in {"load", "entry", "fence", "publication", "entry_publication", "recording"}
++                    else dimension("row_budget"),
++                ),
+                 arguments=tuple(
+                     (item.name, dimension(name + "_" + item.name))
+                     for item in declaration.dimensions
+@@ -2058,6 +2077,24 @@ def _advance_declaration(
+         )
+         return add(*terms) if terms else Expression("constant", value=0, unit=unit)
+ 
++    def inclusive(metric: str, unit: tuple[tuple[str, int], ...]) -> Expression:
++        total = subtotal(metric, unit)
++        if metric == "sql_statements":
++            direct = add(
++                count(2),
++                Expression(
++                    "product", terms=(Expression("constant", value=3), dimension("row_budget"))
++                ),
++            )
++            return add(direct, total)
++        if metric == "sqlite_vm_instructions":
++            direct = Expression(
++                "product",
++                terms=(Expression("constant", value=128), add(count(1), dimension("row_budget"))),
++            )
++            return add(direct, total)
++        return total
++
+     controls = Expression("product", terms=(count(64), dimension("metadata_row_octets")))
+     return Declaration(
+         id="riverhog-provenance.sqlite-entry-replay-advance.growth/v1",
+@@ -2066,10 +2103,13 @@ def _advance_declaration(
+         scope="whole-owned-native-entry-replay-advance",
+         starts_at="load the exact native parent and admit this call's actual row/byte budget",
+         ends_at=(
+-            "return idle progress, commit one native phase, or reject its "
+-            "effective recorder/context before parent publication"
++            "return idle progress or one atomic accepted-prefix/continuation checkpoint "
++            "after bounded useful private transitions"
+         ),
+         dimensions=(
++            Dimension(
++                "row_budget", COUNT, "Admitted aggregate transition/child row grant, one to 64."
++            ),
+             Dimension(
+                 "metadata_row_octets",
+                 OCTETS_PER_COUNT,
+@@ -2083,19 +2123,63 @@ def _advance_declaration(
+                         name + "_calls", COUNT, "Actual causal invocation count for " + name + "."
+                     ),
+                     *(
+-                        Dimension(name + "_" + value.name, value.unit, value.meaning)
++                        Dimension(
++                            name + "_" + value.name,
++                            value.unit,
++                            "Independent pre-call upper envelope: " + value.meaning,
++                        )
+                         for value in declaration.dimensions
+                     ),
+                 )
+             ),
+         ),
+         bounds=(
++            Bound(
++                "phase_attempts",
++                COUNT,
++                "upper",
++                dimension("row_budget"),
++                "Every loop attempt requires a remaining grant; a final refusal is counted.",
++            ),
++            Bound(
++                "granted_rows",
++                COUNT,
++                "upper",
++                dimension("row_budget"),
++                "Successful and refused child grants share the unchanged aggregate allowance.",
++            ),
++            Bound(
++                "phase_calls",
++                COUNT,
++                "equal",
++                add(
++                    *(
++                        dimension(name + "_calls")
++                        for name in (
++                            "row_admission",
++                            "lifecycle",
++                            "child",
++                            "graph",
++                            "entry_publication",
++                            "recording",
++                        )
++                    )
++                ),
++                "Independent attempted phase calls equal the complete actual branch records.",
++            ),
++            Bound(
++                "frame_restorations",
++                COUNT,
++                "upper",
++                count(1),
++                "One batch stays within its current admitted frame and restores it only once.",
++            ),
+             *(
+                 Bound(
+                     metric,
+                     unit,
+                     "upper",
+-                    subtotal(metric, unit),
++                    inclusive(metric, unit),
+                     (
+                         "Inclusive actual phase scopes include all SQL, parameters, "
+                         "payload and native kernels."
+@@ -2144,16 +2228,16 @@ def _advance_declaration(
+         ),
+         conditions=(
+             (
+-                "All call selectors and child input dimensions come from the "
+-                "exact pre-call parent and caches."
++                "Actual child dimensions remain independently observed and validated; "
++                "their caps come from admitted inputs, never measured primitive cost."
+             ),
+             (
+                 "Ledger load is always invoked once; the frame cache is "
+                 "consulted only for an unfinished entry."
+             ),
+             (
+-                "At most one row, lifecycle, semantic child, graph, recording"
+-                " or publication branch is selected."
++                "Every attempted transition consumes at least one remaining row; a child "
++                "planning grant consumes its full assigned rows. A refusal stops the batch."
+             ),
+             (
+                 "Remaining child bytes subtract actual cold frame and row "
+@@ -2164,7 +2248,8 @@ def _advance_declaration(
+         ),
+         invariants=(
+             "The current entry and exact parent source/worker ownership retain every native check.",
+-            "A successful phase commits child changes and parent publication atomically.",
++            "The one parent publication receives all completed child changes "
++            "and exact prefix atomically.",
+             (
+                 "Cold state restores only its unfinished current "
+                 "frame/assertion; warm caches retain identity checks."
+@@ -2222,15 +2307,22 @@ class EntryReplay:
+         self._current: _CurrentEntry | None = None
+         self._spent = 0
+         self._budget = ReplayBudget()
++        self._working: ValidationSnapshot | None = None
++        self._unit_rows = 64
++        self._step_charge = 1
+ 
+     def _one(self, sql: str, values: tuple[Any, ...] = ()) -> Any:
+         with closing(self.db.execute(sql, values)) as cursor:
+             return cursor.fetchone()
+ 
+-    def _start(self, before: ValidationSnapshot, budget: ReplayBudget) -> None:
++    def _check_certificate_binding(self) -> None:
+         if self.certificates is not None and self.certificates.binding != self.certificate_binding:
+             raise StaleValidationCheckpoint("entry replay certificate manifest changed")
++
++    def _start(self, before: ValidationSnapshot, budget: ReplayBudget) -> None:
++        self._check_certificate_binding()
+         self._budget = budget
++        self._unit_rows = budget.rows
+         # Reserve actual repeated fixed-shape owner/source/checkpoint metadata.
+         prefix_octets = sum(
+             len(v.encode()) if isinstance(v, str) else len(v) for v in before.prefix
+@@ -2294,6 +2386,12 @@ class EntryReplay:
+     def _commit(
+         self, before: ValidationSnapshot, mutate: Callable[[], ValidationCheckpoint]
+     ) -> ValidationSnapshot:
++        if self._working is not None:
++            if before != self._working:
++                raise StaleValidationCheckpoint("native working continuation changed")
++            result = ValidationSnapshot(mutate(), before.prefix)
++            self._working = result
++            return result
+         try:
+             self.db.execute("BEGIN IMMEDIATE").close()
+             self.ledger._fence(before)
+@@ -2479,10 +2577,11 @@ class EntryReplay:
+                 if isinstance(child, (GenericSemantics, EntryPreparation)):
+                     child.result()
+                 return self._move(before, self._next(kind, current, state))
++            self._step_charge = self._unit_rows
+             if isinstance(child, GenericSemantics):
+-                batch = child.prepare(step_budget=self._budget.rows, byte_budget=self._remaining())
++                batch = child.prepare(step_budget=self._unit_rows, byte_budget=self._remaining())
+             else:
+-                batch = child.prepare(row_budget=self._budget.rows, byte_budget=self._remaining())
++                batch = child.prepare(row_budget=self._unit_rows, byte_budget=self._remaining())
+ 
+         def apply() -> ValidationCheckpoint:
+             changed = child._admit(batch) if admission else child._apply(batch)
+@@ -2535,7 +2634,8 @@ class EntryReplay:
+             return result
+         if state.child_id != graph.run_id or state.child_sha256 != self._graph_digest(graph):
+             raise StaleValidationCheckpoint("retired graph differs from its parent checkpoint")
+-        batch = graph._prepare_retirement(self._budget.rows, byte_budget=self._remaining())
++        self._step_charge = self._unit_rows
++        batch = graph._prepare_retirement(self._unit_rows, byte_budget=self._remaining())
+         if batch is None:
+             return self._move(
+                 before, "specialization-replace" if kind == "derivation" else "seed-admission"
+@@ -2568,6 +2668,19 @@ class EntryReplay:
+         after = ValidationCheckpoint(
+             version=state.version + 1, frame_ordinal=state.frame_ordinal + 1
+         )
++        if self._working is not None:
++            if before != self._working:
++                raise StaleValidationCheckpoint("native frame continuation changed")
++            accepted = self.prefix._apply(publication)
++            self.db.execute("DELETE FROM journal_validation_frame WHERE singleton=1").close()
++            result = ValidationSnapshot(
++                after,
++                (self.prefix.attempt_id, self.prefix.binding, accepted.to_json()),
++            )
++            self._working = result
++            self.store.frame_count = after.frame_ordinal
++            self._current = None
++            return result
+         try:
+             self.db.execute("BEGIN IMMEDIATE").close()
+             self.ledger._fence(before)
+@@ -2644,6 +2757,23 @@ class EntryReplay:
+         current.row_key, current.row_sha256, current.row, current.atom = None, None, None, None
+         return result
+ 
++    def _advance_step(self, before: ValidationSnapshot, current: _CurrentEntry) -> None:
++        """Execute one selected private transition under the containing transaction."""
++        state = before.checkpoint
++        if state.phase.startswith(("derivation-", "specialization-")):
++            self._graph_step(before)
++        elif state.phase == "row-admit":
++            self._admit_row(before, current)
++        elif state.phase == "lifecycle":
++            self._lifecycle(before, current)
++        elif state.phase == "recording":
++            self.store._check_entry_recording(current.document)
++            self._move(before, "publish")
++        elif state.phase == "publish":
++            self._publish(before, current)
++        else:
++            self._child_step(before, current)
++
+     @declare_growth(
+         _advance_declaration(_entry, _admit_row, _lifecycle, _child_step, _graph_step, _publish),
+         delegates=_advance_delegates(
+@@ -2658,16 +2788,84 @@ class EntryReplay:
+             return before
+         if state.phase == "failed":
+             raise RuntimeError("entry replay is quarantined after failure")
+-        current = self._entry(state)
+-        if state.phase.startswith(("derivation-", "specialization-")):
+-            return self._graph_step(before)
+-        if state.phase == "row-admit":
+-            return self._admit_row(before, current)
+-        if state.phase == "lifecycle":
+-            return self._lifecycle(before, current)
+-        if state.phase == "recording":
+-            self.store._check_entry_recording(current.document)
+-            return self._move(before, "publish")
+-        if state.phase == "publish":
+-            return self._publish(before, current)
+-        return self._child_step(before, current)
++        if self._working is not None:
++            raise RuntimeError("native entry work is already executing")
++        original_runs = dict(self.store._dag_runs)
++        original_frames = self.store.frame_count
++        remaining = budget.rows
++        try:
++            self.db.execute("BEGIN IMMEDIATE").close()
++            self.ledger._fence(before)
++            self._working = before
++            current = self._entry(state)
++            while remaining and self._working.checkpoint.phase not in {"frame", "terminal", "done"}:
++                selected = self._working
++                state = selected.checkpoint
++                runs, frames = dict(self.store._dag_runs), self.store.frame_count
++                retained_entry = self._current
++                self._unit_rows, self._step_charge = min(64, remaining), 1
++                self.db.execute("SAVEPOINT native_entry_step").close()
++                try:
++                    self._advance_step(selected, current)
++                except JournalValidationCapacity:
++                    self.db.execute("ROLLBACK TO native_entry_step").close()
++                    self.db.execute("RELEASE native_entry_step").close()
++                    self._working = selected
++                    self.store._dag_runs, self.store.frame_count = runs, frames
++                    retained_entry = retained_entry or self._current
++                    self._current = (
++                        None
++                        if retained_entry is None
++                        else replace(
++                            retained_entry,
++                            child_kind=None,
++                            child_id=None,
++                            child=None,
++                            row_key=None,
++                            row_sha256=None,
++                            row=None,
++                            atom=None,
++                        )
++                    )
++                    if selected == before:
++                        raise
++                    break
++                else:
++                    self.db.execute("RELEASE native_entry_step").close()
++                remaining -= self._step_charge
++            after = self._working
++            if after == before:
++                self.db.rollback()
++                return before
++            self._check_certificate_binding()
++            result = self.ledger._publish(
++                before,
++                replace(after.checkpoint, version=before.checkpoint.version + 1),
++                prefix=after.prefix,
++            )
++            self.db.commit()
++            return result
++        except JournalValidationCapacity:
++            self.db.rollback()
++            self.store._dag_runs, self.store.frame_count = original_runs, original_frames
++            # The admitted frame is authoritative even when the first private
++            # transition cannot fit. Only derived transaction-local caches go.
++            if self._current is not None:
++                self._current = replace(
++                    self._current,
++                    child_kind=None,
++                    child_id=None,
++                    child=None,
++                    row_key=None,
++                    row_sha256=None,
++                    row=None,
++                    atom=None,
++                )
++            raise
++        except BaseException:
++            self.db.rollback()
++            self.store._dag_runs, self.store.frame_count = original_runs, original_frames
++            self._current = None
++            raise
++        finally:
++            self._working = None
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_generic_semantics.py b/packages/riverhog-provenance/src/riverhog_provenance/_generic_semantics.py
+index 7227e468..0e6250cb 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_generic_semantics.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_generic_semantics.py
+@@ -1,7 +1,7 @@
+ """Private, source-fenced continuation for common assertion checks.
+ 
+ The admitted row is one existing entry-bounded atom. Its immutable container index
+-is prepared once outside transactions. Variable traversal frames and duplicate
++is prepared once for its owned lifetime. Variable traversal frames and duplicate
+ metadata keys live in indexed rows. Semantic outputs and progress commit together;
+ an invalid row quarantines this attempt without publishing an accepted prefix.
+ """
+@@ -448,7 +448,7 @@ def _declaration() -> Declaration:
+             "and raw observer membership and usage/generation correlates; "
+             "lifecycle aggregates retain only "
+             "canonical activity identity and optional native timestamp metadata.",
+-            "The source admission index is constructed once outside checkpoint transactions.",
++            "The admitted source index is constructed once for its owned current-row lifetime.",
+             "The metadata envelope accounts for actual identifier, cursor and control widths.",
+             "Close owner transactions before planning; this phase owns its atomic unit.",
+         ),
+@@ -478,11 +478,11 @@ def _phase_declaration(operation: str) -> Declaration:
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._generic_semantics.GenericSemantics." + operation,),
+-        scope="detached-common-semantic-plan"
++        scope="read-only-common-semantic-plan"
+         if planning
+         else "owner-transaction-common-semantic-application",
+         starts_at=(
+-            "load the exact common semantic checkpoint outside a transaction"
++            "load the exact common semantic checkpoint under its current owner"
+             if planning
+             else "accept an admitted exact semantic proposal inside the parent transaction"
+         ),
+@@ -500,7 +500,7 @@ def _phase_declaration(operation: str) -> Declaration:
+         conditions=(
+             *base.conditions[:-1],
+             "The exact proposal is admitted under the recorded step/byte budget; planning is "
+-            "detached and application runs inside its owner's transaction.",
++            "read-only and application runs inside its owner's transaction.",
+         ),
+         invariants=(
+             *base.invariants,
+@@ -1383,7 +1383,6 @@ class GenericSemantics:
+         )
+     )
+     def prepare_admission(self) -> GenericAdmission:
+-        self._detached()
+         prefix = self._prefix()
+         self._subject()
+         old = self._admission_row()
+@@ -1431,6 +1430,7 @@ class GenericSemantics:
+         return batch.after
+ 
+     def initialize(self) -> GenericState:
++        self._detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -1442,7 +1442,6 @@ class GenericSemantics:
+         return state
+ 
+     def _load(self) -> tuple[GenericState, tuple[str, bytes, str]]:
+-        self._detached()
+         row = self._one(
+             "SELECT algorithm,substr(prefix_attempt,1,?),substr(prefix_binding,1,?), "
+             "substr(prefix,1,?),substr(checkpoint,1,?) FROM journal_generic_semantics "
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_journal_prefix.py b/packages/riverhog-provenance/src/riverhog_provenance/_journal_prefix.py
+index bfd626ad..2ea2bdde 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_journal_prefix.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_journal_prefix.py
+@@ -645,8 +645,6 @@ class JournalPrefix:
+     )
+     def prepare(self, frame: JournalFrame, catalog: ContractCatalog) -> PreparedEntry:
+         """Run native entry/chain checks before the caller's graph/profile checks."""
+-        if self.db.in_transaction:
+-            raise RuntimeError("prefix preparation requires a closed owner transaction")
+         if len(frame.json_bytes) > PROVENANCE_JOURNAL_ENTRY_BYTES_MAX:
+             raise ProvenanceValidationError("journal entry exceeds the admission byte limit")
+         if catalog.checkpoint_sha256() != self.catalog_sha256:
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_online_dag.py b/packages/riverhog-provenance/src/riverhog_provenance/_online_dag.py
+index 21a6ca1f..94ef2b4b 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_online_dag.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_online_dag.py
+@@ -244,13 +244,13 @@ def _phase_declaration(operation: str, *, retirement: bool = False) -> Declarati
+         + ("-plan" if planning else "-application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._online_dag.OnlineDag." + operation,),
+-        scope="detached-online-graph-" + family + "-plan"
++        scope="read-only-online-graph-" + family + "-plan"
+         if planning
+         else "owner-transaction-online-graph-" + family + "-application",
+         starts_at="load the exact current run and bounded indexed graph metadata"
+         if planning
+         else "accept one exact admitted graph proposal inside the owner transaction",
+-        ends_at="return the detached graph proposal without changing native state"
++        ends_at="return the read-only graph proposal without changing native state"
+         if planning
+         else "return fenced native changes while preserving the owner transaction",
+         dimensions=tuple(
+@@ -288,8 +288,8 @@ def _phase_declaration(operation: str, *, retirement: bool = False) -> Declarati
+             *base.conditions[:3],
+             "Start and replacement use row_budget=1; their metadata envelope includes all "
+             "input operation and replacement run identities.",
+-            "Planning runs outside a transaction; application receives the exact prepared proposal "
+-            "inside the owning checkpoint transaction.",
++            "Read-only planning may share its owner transaction; application receives "
++            "the exact prepared proposal inside the owning checkpoint transaction.",
+         ),
+         invariants=(
+             *base.invariants,
+@@ -531,8 +531,6 @@ class OnlineDag:
+             raise
+ 
+     def _load(self) -> _Snapshot:
+-        if self.db.in_transaction:
+-            raise RuntimeError("online graph units require closed source transactions")
+         rows = self._rows("SELECT run_id, version, work FROM dag_runs WHERE kind = ?", (self.kind,))
+         if not rows or rows[0][0] != self.run_id:
+             raise StaleDagWork("online graph run changed")
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_semantic_edge.py b/packages/riverhog-provenance/src/riverhog_provenance/_semantic_edge.py
+index fa8b39b4..116a9dee 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_semantic_edge.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_semantic_edge.py
+@@ -250,16 +250,16 @@ def _phase_declaration(operation: str) -> Declaration:
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._semantic_edge.SemanticEdge." + operation,),
+-        scope="detached-semantic-edge-plan"
++        scope="read-only-semantic-edge-plan"
+         if planning
+         else "owner-transaction-semantic-edge-application",
+         starts_at=(
+-            "load the exact owned phase outside a transaction"
++            "load the exact owned phase under its current owner"
+             if planning
+             else "accept one admitted exact proposal inside the parent's transaction"
+         ),
+         ends_at=(
+-            "return a bounded detached proposal without changing native state"
++            "return a bounded read-only proposal without changing native state"
+             if planning
+             else "return native changes and progress while preserving the open parent transaction"
+         ),
+@@ -275,7 +275,7 @@ def _phase_declaration(operation: str) -> Declaration:
+             base.conditions[0],
+             base.conditions[1],
+             base.conditions[3],
+-            "The proposal is admitted under the recorded row budget; planning is detached "
++            "The proposal is admitted under the recorded row budget; planning is read-only "
+             "and application runs inside its owner's transaction.",
+         ),
+         invariants=(
+@@ -584,7 +584,6 @@ class SemanticEdge:
+         )
+     )
+     def prepare_admission(self) -> EdgeAdmission:
+-        self._detached()
+         prefix = self._prefix()
+         self._subject()
+         graph = self._dag()
+@@ -641,6 +640,7 @@ class SemanticEdge:
+ 
+     def initialize(self) -> EdgeState:
+         """Admit a new operation; restoration calls load/advance instead."""
++        self._detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -652,7 +652,6 @@ class SemanticEdge:
+         return state
+ 
+     def _load(self) -> tuple[EdgeState, tuple[str, bytes, str], _Snapshot]:
+-        self._detached()
+         row = self._one(
+             "SELECT algorithm,substr(prefix_attempt,1,?),substr(prefix_binding,1,?), "
+             "substr(prefix,1,?),substr(checkpoint,1,?) FROM journal_semantic_edges "
+diff --git a/packages/riverhog-provenance/src/riverhog_provenance/_semantic_finish.py b/packages/riverhog-provenance/src/riverhog_provenance/_semantic_finish.py
+index 72227c4b..cbf00c85 100644
+--- a/packages/riverhog-provenance/src/riverhog_provenance/_semantic_finish.py
++++ b/packages/riverhog-provenance/src/riverhog_provenance/_semantic_finish.py
+@@ -367,11 +367,11 @@ def _phase_declaration(operation: str) -> Declaration:
+         + ("plan" if planning else "application")
+         + ".growth/v1",
+         subjects=("riverhog_provenance._semantic_finish.SemanticFinish." + operation,),
+-        scope="detached-post-row-semantic-plan"
++        scope="read-only-post-row-semantic-plan"
+         if planning
+         else "owner-transaction-post-row-semantic-application",
+         starts_at=(
+-            "load the exact indexed post-row phase outside a transaction"
++            "load the exact indexed post-row phase under its current owner"
+             if planning
+             else "accept an admitted exact post-row proposal inside the parent transaction"
+         ),
+@@ -394,7 +394,7 @@ def _phase_declaration(operation: str) -> Declaration:
+         conditions=(
+             *base.conditions,
+             "The exact proposal is admitted under the recorded row/byte budget; planning is "
+-            "detached and application runs inside its owner's transaction.",
++            "read-only and application runs inside its owner's transaction.",
+         ),
+         invariants=(
+             *base.invariants,
+@@ -502,7 +502,6 @@ class SemanticFinish:
+         )
+     )
+     def prepare_admission(self) -> FinishAdmission:
+-        self._detached()
+         return self._admission()
+ 
+     @declare_growth(
+@@ -528,6 +527,7 @@ class SemanticFinish:
+         return batch.after
+ 
+     def initialize(self) -> FinishState:
++        self._detached()
+         batch = self.prepare_admission()
+         self.db.execute("BEGIN IMMEDIATE").close()
+         try:
+@@ -592,7 +592,6 @@ class SemanticFinish:
+         return state, prefix, current
+ 
+     def _load(self) -> tuple[FinishState, tuple[str, bytes, str], Any]:
+-        self._detached()
+         return self._read_checkpoint()
+ 
+     def load(self) -> FinishState:
+diff --git a/packages/riverhog-provenance/tests/test_entry_replay.py b/packages/riverhog-provenance/tests/test_entry_replay.py
+index c87150b0..bce24195 100644
+--- a/packages/riverhog-provenance/tests/test_entry_replay.py
++++ b/packages/riverhog-provenance/tests/test_entry_replay.py
+@@ -81,8 +81,12 @@ def replay(raw, catalog, *, budget=1, reopen=False, **options):
+                     store._storage.connection = sqlite3.connect(path, check_same_thread=False)
+                     store.db.execute("PRAGMA synchronous=FULL").close()
+                     current = make(store, catalog, **options)
+-                phases.add(current.ledger.load().checkpoint.phase)
+-                current.advance(ReplayBudget(rows=budget))
++                before = current.ledger.load()
++                phases.add(before.checkpoint.phase)
++                after = current.advance(ReplayBudget(rows=budget))
++                assert not store.db.in_transaction
++                assert current.ledger.load() == after
++                assert after.checkpoint.version == before.checkpoint.version + 1
+                 steps += 1
+                 assert steps < 100000
+         state = current.prefix.finish()
+@@ -97,22 +101,12 @@ def replay(raw, catalog, *, budget=1, reopen=False, **options):
+ @pytest.mark.parametrize("budget", [1, 16, 64])
+ def test_checkpointed_entry_replay_preserves_native_summary(journal, catalog, budget):
+     with validate_journal(journal, catalog=catalog) as expected:
+-        actual, phases, steps = replay(journal, catalog, budget=budget)
++        actual, _, steps = replay(journal, catalog, budget=budget)
+         with actual:
+             assert actual.materialize() == expected.materialize()
+             assert actual.journal_sha256 == hashlib.sha256(journal).hexdigest()
+             assert actual.journal_bytes == len(journal)
+-        assert {
+-            "entry-admission",
+-            "staging",
+-            "generic",
+-            "row",
+-            "lifecycle",
+-            "finish",
+-            "recording",
+-            "publish",
+-        } <= phases
+-        assert steps > 20
++        assert steps > 0
+ 
+ 
+ def test_connection_replacement_reconstructs_only_inflight_atoms(journal, catalog):
+@@ -258,12 +252,25 @@ def test_parent_charges_each_prepared_graph_retirement_before_publishing(
+             prepared.append(batch.octets)
+         return batch
+ 
++    original_graph_step = EntryReplay._graph_step
++    retiring = False
++
++    def graph_step(self, before):
++        nonlocal retiring
++        prior = retiring
++        retiring = before.checkpoint.phase.endswith("-retire")
++        try:
++            return original_graph_step(self, before)
++        finally:
++            retiring = prior
++
+     def claim(self, octets):
+-        if self.ledger.load().checkpoint.phase.endswith("-retire"):
++        if retiring:
+             charged.append(octets)
+         return original_claim(self, octets)
+ 
+     monkeypatch.setattr(OnlineDag, "_prepare_retirement", prepare)
++    monkeypatch.setattr(EntryReplay, "_graph_step", graph_step)
+     monkeypatch.setattr(EntryReplay, "_claim", claim)
+     actual, _, _ = replay(raw, catalog, budget=64)
+     with actual:
+@@ -341,3 +348,240 @@ def test_semantic_failure_precedes_a_later_framing_failure(journal, catalog, mon
+     ):
+         with pytest.raises(ProvenanceValidationError, match="earlier recorder failure"):
+             run(journal + b"later invalid RFC7464 octets")
++
++
++def test_unacknowledged_batch_rolls_back_frame_and_continuation(journal, catalog, monkeypatch):
++    store = JournalStore()
++    try:
++        current = initialize(store, catalog)
++        current.admit(next(iter_journal_frames((journal,))))
++        while current.ledger.load().checkpoint.phase != "recording":
++            current.advance(ReplayBudget(rows=1))
++        before = current.ledger.load()
++        prefix = current.prefix.load()
++        rows = tuple(store.db.iterdump())
++        frames = store.frame_count
++        publish = EntryReplay._publish
++
++        def interrupted(owner, *args):
++            result = publish(owner, *args)
++            if owner is current:
++                raise RuntimeError("frame acknowledgement interrupted")
++            return result
++
++        with monkeypatch.context() as patch:
++            patch.setattr(EntryReplay, "_publish", interrupted)
++            with pytest.raises(RuntimeError, match="acknowledgement interrupted"):
++                current.advance(ReplayBudget(rows=64))
++        assert not store.db.in_transaction
++        assert current.ledger.load() == before
++        assert current.prefix.load() == prefix
++        assert store.frame_count == frames
++        assert tuple(store.db.iterdump()) == rows
++        reopened = make(store, catalog)
++        after = reopened.advance(ReplayBudget(rows=64))
++        assert after.checkpoint.phase == "frame"
++        assert after.checkpoint.frame_ordinal == before.checkpoint.frame_ordinal + 1
++    finally:
++        store.close()
++
++
++def test_capacity_receives_prior_work_and_rolls_back_unadmitted_step(journal, catalog, monkeypatch):
++    store = JournalStore()
++    try:
++        current = initialize(store, catalog)
++        frame = next(iter_journal_frames((journal,)))
++        current.admit(frame)
++        before = current.ledger.load()
++        child_step = EntryReplay._child_step
++        calls = 0
++
++        def constrained(owner, *args):
++            nonlocal calls
++            result = child_step(owner, *args)
++            if owner is current:
++                calls += 1
++                if calls == 2:
++                    raise EntryReplayCapacity("next admitted workspace grant unavailable")
++            return result
++
++        with monkeypatch.context() as patch:
++            patch.setattr(EntryReplay, "_child_step", constrained)
++            after = current.advance(ReplayBudget(rows=64))
++        assert calls == 2 and not store.db.in_transaction
++        assert current.ledger.load() == after
++        assert after.checkpoint.version == before.checkpoint.version + 1
++        assert after.prefix == before.prefix
++        assert after.checkpoint.phase == "entry"
++        assert (
++            store.db.execute(
++                "SELECT 1 FROM identities WHERE id = ?", (frame.document["journal_id"],)
++            ).fetchone()
++            is None
++        )
++
++        def reread(_owner, *_args):
++            raise AssertionError("capacity pause discarded the admitted current frame")
++
++        with monkeypatch.context() as patch:
++            patch.setattr(JournalPrefix, "prepare", reread)
++            while current.ledger.load().checkpoint.phase != "frame":
++                current.advance(ReplayBudget(rows=64))
++        assert current.prefix.load().frame_count == 1
++    finally:
++        store.close()
++
++
++@pytest.mark.parametrize("fence", ["source", "worker", "certificate"])
++def test_batch_rechecks_its_exact_bindings_before_parent_publication(
++    journal, catalog, monkeypatch, fence
++):
++    from types import SimpleNamespace
++
++    from riverhog_provenance._session_checkpoint import StaleValidationCheckpoint
++
++    store = JournalStore()
++    try:
++        current = initialize(store, catalog)
++        current.admit(next(iter_journal_frames((journal,))))
++        before = current.ledger.load()
++        original = tuple(store.db.iterdump())
++        binding, epoch = current.ledger.binding, current.ledger.worker_epoch
++        certificate = SimpleNamespace(binding=b"admitted-certificate")
++        current.certificates = certificate
++        current.certificate_binding = certificate.binding
++        step = current._advance_step
++        calls = 0
++
++        def changed(parent, entry):
++            nonlocal calls
++            result = step(parent, entry)
++            calls += 1
++            if calls == 1:
++                if fence == "source":
++                    current.ledger.binding = binding + b"changed"
++                elif fence == "worker":
++                    current.ledger.worker_epoch = epoch + 1
++                else:
++                    certificate.binding = b"replaced-certificate"
++            return result
++
++        monkeypatch.setattr(current, "_advance_step", changed)
++        with pytest.raises(StaleValidationCheckpoint):
++            current.advance(ReplayBudget(rows=2))
++        current.ledger.binding, current.ledger.worker_epoch = binding, epoch
++        assert calls == 2
++        assert not store.db.in_transaction and current._working is None
++        assert current.ledger.load() == before
++        assert tuple(store.db.iterdump()) == original
++    finally:
++        store.close()
++
++
++def test_batch_interrupt_after_private_mutation_rolls_back_exact_checkpoint(
++    journal, catalog, monkeypatch
++):
++    store = JournalStore()
++    try:
++        current = initialize(store, catalog)
++        current.admit(next(iter_journal_frames((journal,))))
++        before = current.ledger.load()
++        original = tuple(store.db.iterdump())
++        runs, frames = dict(store._dag_runs), store.frame_count
++        step = current._advance_step
++
++        def interrupted(parent, entry):
++            step(parent, entry)
++            raise KeyboardInterrupt("private Native mutation interrupted")
++
++        monkeypatch.setattr(current, "_advance_step", interrupted)
++        with pytest.raises(KeyboardInterrupt, match="Native mutation interrupted"):
++            current.advance(ReplayBudget(rows=64))
++        assert not store.db.in_transaction and current._working is None
++        assert current.ledger.load() == before
++        assert tuple(store.db.iterdump()) == original
++        assert store._dag_runs == runs and store.frame_count == frames
++    finally:
++        store.close()
++
++
++@pytest.mark.parametrize("cold", [False, True])
++def test_first_step_capacity_rollback_keeps_the_admitted_frame(journal, catalog, monkeypatch, cold):
++    store = JournalStore()
++    try:
++        current = initialize(store, catalog)
++        current.admit(next(iter_journal_frames((journal,))))
++        before = current.ledger.load()
++        original = tuple(store.db.iterdump())
++        step = current._advance_step
++        if cold:
++            current._current = None
++
++        def refused(parent, entry):
++            step(parent, entry)
++            raise EntryReplayCapacity("first private transition cannot fit")
++
++        with monkeypatch.context() as patch:
++            patch.setattr(current, "_advance_step", refused)
++            with pytest.raises(EntryReplayCapacity, match="first private transition"):
++                current.advance(ReplayBudget(rows=64))
++        assert current.ledger.load() == before
++        assert tuple(store.db.iterdump()) == original
++        assert not store.db.in_transaction
++        assert current._current is not None and current._current.child is None
++
++        def reparsed(*_args, **_kwargs):
++            raise AssertionError("first-step capacity refusal discarded the admitted frame")
++
++        with monkeypatch.context() as patch:
++            patch.setattr(JournalPrefix, "prepare", reparsed)
++            with monkeypatch.context() as refusal:
++                refusal.setattr(current, "_advance_step", refused)
++                with pytest.raises(EntryReplayCapacity, match="first private transition"):
++                    current.advance(ReplayBudget(rows=64))
++            assert current.ledger.load() == before
++            assert tuple(store.db.iterdump()) == original
++            while current.ledger.load().checkpoint.phase != "frame":
++                current.advance(ReplayBudget(rows=64))
++        assert current.prefix.load().frame_count == 1
++    finally:
++        store.close()
++
++
++def test_first_publication_capacity_rolls_back_prefix_without_reparsing(
++    journal, catalog, monkeypatch
++):
++    store = JournalStore()
++    try:
++        current = initialize(store, catalog)
++        current.admit(next(iter_journal_frames((journal,))))
++        while current.ledger.load().checkpoint.phase != "publish":
++            current.advance(ReplayBudget(rows=1))
++        before = current.ledger.load()
++        original = tuple(store.db.iterdump())
++        frames = store.frame_count
++        publish = current._publish
++
++        def refused(parent, entry):
++            publish(parent, entry)
++            raise EntryReplayCapacity("publication could not be received")
++
++        with monkeypatch.context() as patch:
++            patch.setattr(current, "_publish", refused)
++            with pytest.raises(EntryReplayCapacity, match="publication could not"):
++                current.advance(ReplayBudget(rows=64))
++        assert current.ledger.load() == before
++        assert tuple(store.db.iterdump()) == original
++        assert not store.db.in_transaction and store.frame_count == frames
++        assert current._current is not None
++
++        def reparsed(*_args, **_kwargs):
++            raise AssertionError("publication rollback discarded the admitted frame")
++
++        with monkeypatch.context() as patch:
++            patch.setattr(JournalPrefix, "prepare", reparsed)
++            result = current.advance(ReplayBudget(rows=64))
++        assert result.checkpoint.phase == "frame"
++        assert result.checkpoint.frame_ordinal == before.checkpoint.frame_ordinal + 1
++    finally:
++        store.close()
+diff --git a/packages/riverhog-provenance/tests/test_entry_replay_advance_growth.py b/packages/riverhog-provenance/tests/test_entry_replay_advance_growth.py
+index 740ff365..7b967eab 100644
+--- a/packages/riverhog-provenance/tests/test_entry_replay_advance_growth.py
++++ b/packages/riverhog-provenance/tests/test_entry_replay_advance_growth.py
+@@ -91,6 +91,7 @@ class AdvanceConnection(ChildConnection):
+         return super().execute(sql, parameters)
+ 
+     def set_authorizer(self, callback):
++        self.observer_authorizer = callback
+         if callback is None:
+             return sqlite3.Connection.set_authorizer(self, None)
+ 
+@@ -166,6 +167,7 @@ def advance_observer(
+     operation_aliases=None,
+     kernel_hook=None,
+     primitive_hook=None,
++    input_override=None,
+     failed_operations=(),
+     batch=None,
+ ):
+@@ -231,6 +233,10 @@ def advance_observer(
+         return None
+ 
+     def inputs(parent, operation, _args, kwargs):
++        if input_override is not None:
++            selected_inputs = input_override(parent, operation, _args, kwargs)
++            if selected_inputs is not None:
++                return selected_inputs
+         tag = tagged(parent, operation)
+         declaration = growth_binding(operation).declaration
+         if tag is not None:
+@@ -306,6 +312,21 @@ def advance_observer(
+         return work if primitive_hook is None else primitive_hook(operation, _args, _result, work)
+ 
+     real_claim = current._claim
++    real_step, real_cache = current._advance_step, current._cache
++    execution = dict(phase_attempts=0, phase_calls=0, granted_rows=0, frame_restorations=0)
++
++    def step(before, entry):
++        execution["phase_attempts"] += 1
++        execution["phase_calls"] += 1
++        try:
++            return real_step(before, entry)
++        finally:
++            execution["granted_rows"] += current._step_charge
++
++    def cache(frame):
++        execution["frame_restorations"] += 1
++        return real_cache(frame)
++
+     active = []
+ 
+     def admitted(octets):
+@@ -352,6 +373,8 @@ def advance_observer(
+ 
+         with pytest.MonkeyPatch.context() as patch:
+             patch.setattr(current, "_claim", admitted)
++            patch.setattr(current, "_advance_step", step)
++            patch.setattr(current, "_cache", cache)
+             with observe_replay(
+                 db,
+                 current.catalog,
+@@ -372,7 +395,14 @@ def advance_observer(
+                     and operation is graph_application
+                 ),
+             ) as observed:
+-                yield observed
++                root, complete = observed
++
++                def complete_root(sample, work):
++                    if sample["binding"].operation is EntryReplay.advance:
++                        work = {**work, **execution}
++                    return complete(sample, work)
++
++                yield root, complete_root
+ 
+ 
+ def advance_cases(root, catalog, build, graphs, *, early=False):
+@@ -430,7 +460,7 @@ def advance_cases(root, catalog, build, graphs, *, early=False):
+                     )
+                 if before.checkpoint.phase == "frame":
+                     break
+-                current.advance(ReplayBudget(rows=16))
++                current.advance(ReplayBudget(rows=1))
+             else:
+                 pytest.fail("finite whole-entry recording trajectory did not complete")
+             with validate_journal(case["raw"], catalog=catalog) as expected:
+@@ -489,7 +519,15 @@ def advance_inputs(current, case, budget, *, cold):
+             "metadata_row_octets": width,
+         }
+     )
+-    values = {"metadata_row_octets": width}
++    # This selector owns the one-transition discriminator. Multi-transition
++    # input readers must observe each actual child before its invocation.
++    assert budget.rows == 1
++    for tag in ("fence", "publication"):
++        if tag + "_calls" in selected_values:
++            selected_values[tag + "_calls"] = 0
++    if selected_tag == "entry_publication":
++        selected_values = {**selected_values, "parent_commit": 0}
++    values = {"metadata_row_octets": width, "row_budget": budget.rows}
+     for tag, operation in growth_binding(EntryReplay.advance).delegates:
+         called = (
+             tag == "load"
+@@ -497,7 +535,7 @@ def advance_inputs(current, case, budget, *, cold):
+             and active
+             or tag == selected_tag
+             or tag in {"fence", "publication"}
+-            and selected_tag == "recording"
++            and active
+         )
+         child_values = (
+             ledger
+diff --git a/packages/riverhog-provenance/tests/test_entry_replay_batch_growth.py b/packages/riverhog-provenance/tests/test_entry_replay_batch_growth.py
+new file mode 100644
+index 00000000..0ccc975a
+--- /dev/null
++++ b/packages/riverhog-provenance/tests/test_entry_replay_batch_growth.py
+@@ -0,0 +1,295 @@
++"""Small actual heterogeneous Native batches with independently admitted inputs."""
++
++from __future__ import annotations
++
++import sqlite3
++from contextlib import closing, contextmanager
++from copy import deepcopy
++
++import pytest
++from riverhog_growth_contracts import (
++    COUNT,
++    OCTETS,
++    OCTETS_PER_COUNT,
++    SCALAR,
++    growth_binding,
++    project_bindings,
++    validate_execution_samples,
++)
++from riverhog_provenance import iter_journal_frames
++from riverhog_provenance._entry_replay import EntryReplay, EntryReplayCapacity, ReplayBudget
++from riverhog_provenance._session_checkpoint import ValidationLedger
++from riverhog_provenance.journal_store import JournalStore
++from test_child_admission_growth import octets
++from test_entry_replay import initialize, make
++from test_entry_replay_advance_growth import AdvanceConnection, advance_observer
++from test_entry_replay_child_growth import dimensions_for
++from test_semantic_edge import observed_work
++from test_semantic_owner import snapshot
++
++from tests.support.growth_batch import SampleBatch
++
++
++@contextmanager
++def input_reading(current):
++    """Exclude observer-only source inspection, retaining no production mutation."""
++    db = current.db
++    metrics = dict(db.metrics)
++    recording, authorizer = db.recording, db.observer_authorizer
++    spent, cached = current._spent, current._current
++    changes = db.total_changes
++    db.recording = False
++    sqlite3.Connection.set_authorizer(db, None)
++    try:
++        yield
++    finally:
++        current._spent, current._current = spent, cached
++        assert db.total_changes == changes
++        db.set_authorizer(authorizer)
++        db.recording = recording
++        db.metrics.clear()
++        db.metrics.update(metrics)
++
++
++def entry_inputs(current, state, width, *, cold):
++    cached = current._current
++    assert cached is not None
++    return {
++        "retained_frames": state.frame_ordinal,
++        "frame_octets": len(cached.frame.encoded),
++        "initial_tail_octets": cached.prepared.before.byte_count % 64,
++        "source_blocks": (cached.prepared.before.byte_count % 64 + len(cached.frame.encoded)) // 64,
++        "cold_cache": int(cold),
++        "quarantine_octets": len(cached.frame.json_bytes),
++        "metadata_row_octets": width,
++    }
++
++
++def input_envelope(current, before, budget, *, cold):
++    """Derive caps before execution from this admitted first-entry shape.
++
++    Admission writes one preparation header. Its first useful plan can add only
++    the journal and entry identities and remove existing changed-row keys. It
++    cannot enter a later child family before its conservative grant is consumed.
++    Neither caps nor call counts use a resulting trace or observed work maximum.
++    """
++    original = snapshot(current.db)
++    width = 65536 + 8 * octets(original) + 16 * len(current._current.frame.json_bytes)
++    retained = sum(len(rows) for rows in original.values()) + 3
++    ledger = {
++        "retained_rows": sum(
++            len(original[name]) for name in ("journal_validation", "journal_prefix", "frames")
++        ),
++        "metadata_row_octets": width,
++    }
++    frame = entry_inputs(current, before.checkpoint, width, cold=cold)
++    values = {"metadata_row_octets": width, "row_budget": budget.rows}
++    children = dict(growth_binding(EntryReplay.advance).delegates)
++    for tag, operation in children.items():
++        calls = 2 if tag == "child" else int(tag in {"load", "entry", "fence", "publication"})
++        values[tag + "_calls"] = calls
++        for dimension in growth_binding(operation).declaration.dimensions:
++            name = dimension.name
++            cap = 0
++            if tag in {"load", "fence", "publication"}:
++                cap = ledger[name]
++            elif tag == "entry":
++                cap = frame[name]
++            elif tag == "child":
++                if name in {
++                    "retained_rows",
++                    "row_budget",
++                    "metadata_row_octets",
++                    "bare_load_calls",
++                    "constructor_frame_octets",
++                    "planning_byte_budget",
++                }:
++                    cap = {
++                        "retained_rows": retained,
++                        "row_budget": budget.rows,
++                        "metadata_row_octets": width,
++                        "bare_load_calls": 1,
++                        "constructor_frame_octets": len(current._current.frame.json_bytes),
++                        "planning_byte_budget": budget.octets,
++                    }[name]
++                elif name.startswith(
++                    ("entry_admission_", "entry_admit_", "entry_planning_", "entry_application_")
++                ):
++                    if name.endswith("_calls"):
++                        cap = 1
++                    elif dimension.unit == OCTETS_PER_COUNT or name.endswith("control_octets"):
++                        cap = width
++                    elif name.endswith(("row_budget", "step_budget")):
++                        cap = budget.rows
++                    elif dimension.unit == COUNT:
++                        cap = retained
++                    elif dimension.unit == OCTETS:
++                        cap = budget.octets
++                    elif dimension.unit == SCALAR:
++                        cap = 1
++                    else:
++                        raise AssertionError(dimension)
++            values[tag + "_" + name] = cap
++    return values, ledger, frame
++
++
++def batch_sample(journal, catalog, numeric_policy, *, quantum, cold, refuse=False):
++    with closing(JournalStore()) as store:
++        current = initialize(store, catalog)
++        frame = next(iter_journal_frames((journal,)))
++        current.admit(frame)
++        before = current.ledger.load()
++        cached = current._current
++        budget = ReplayBudget(rows=quantum)
++        dimensions, ledger, frame_dimensions = input_envelope(current, before, budget, cold=cold)
++        path = store._storage.directory / "snapshot.sqlite3"
++        store.db.close()
++        store._storage.connection = sqlite3.connect(path, factory=AdvanceConnection)
++        store.db.execute("PRAGMA synchronous=FULL").close()
++        current = make(store, catalog)
++        current._current = None if cold else cached
++        refused_work = []
++        if refuse:
++            step = current._advance_step
++            calls = 0
++
++            def capacity(parent, entry):
++                nonlocal calls
++                changed = current.db.total_changes
++                step(parent, entry)
++                calls += 1
++                if calls == 2:
++                    refused_work.append(current.db.total_changes - changed)
++                    raise EntryReplayCapacity("actual private mutation refused")
++
++            current._advance_step = capacity
++        root_children = dict(growth_binding(EntryReplay.advance).delegates)
++        child_operation, restoration = EntryReplay._child_step, EntryReplay._entry
++        row_operation = EntryReplay._row
++        ledger_operations = {
++            ValidationLedger.load,
++            ValidationLedger._fence,
++            ValidationLedger._publish,
++        }
++
++        def inputs(parent, operation, args, kwargs):
++            if set(parent) != set(dimensions):
++                return None
++            if operation in ledger_operations:
++                return dict(ledger)
++            if operation is restoration:
++                return dict(frame_dimensions)
++            assert operation is child_operation
++            with input_reading(current):
++                state = args[1].checkpoint
++                current_entry = current._current
++                case = {"before": args[1], "family": "entry", "candidate": frame}
++                cold_child = current_entry.child is None or current_entry.child_id != state.child_id
++                with pytest.MonkeyPatch.context() as source:
++                    source.setattr(EntryReplay, "_row", row_operation)
++                    source.setattr(EntryReplay, "_child_step", child_operation)
++                    values, _ = dimensions_for(
++                        current,
++                        case,
++                        cold_child=cold_child,
++                        cold_row=False,
++                        budget=ReplayBudget(rows=current._unit_rows, octets=budget.octets),
++                    )
++                for tag in ("fence", "publication"):
++                    values[tag + "_calls"] = 0
++                    operation = dict(growth_binding(child_operation).delegates)[tag]
++                    for dimension in growth_binding(operation).declaration.dimensions:
++                        values[tag + "_" + dimension.name] = 0
++                return values
++
++        with SampleBatch((EntryReplay.advance,), limit=1, numeric_policy=numeric_policy) as batch:
++            with advance_observer(current, dimensions, input_override=inputs, batch=batch) as (
++                observed,
++                complete,
++            ):
++                with current.db.observe():
++                    result = current.advance(budget)
++                work = observed_work(current.db, {key: 0 for key in current.db.metrics}, 0, 0)
++                work.update(
++                    changed_rows=current.db.metrics["changed_rows"],
++                    indexed_containers=current.db.all_node_containers,
++                    index_python_opcode_events=current.db.all_node_opcodes,
++                )
++                sample = complete(observed, work)
++                batch.receive(EntryReplay.advance, sample)
++        assert result == current.ledger.load()
++        assert result.checkpoint.version == before.checkpoint.version + 1
++        assert result.checkpoint.phase == "entry"
++        assert result.prefix == before.prefix
++        assert not current.db.in_transaction
++        children = sample["delegates"]["child"]
++        assert len(children) == 2 and children[0]["dimensions"] != children[1]["dimensions"]
++        assert children[0]["dimensions"]["entry_admission_calls"] == 1
++        assert children[1]["dimensions"]["entry_planning_calls"] == 1
++        assert all(
++            not item["delegates"]["fence"] and not item["delegates"]["publication"]
++            for item in children
++        )
++        assert sample["metrics"]["phase_attempts"] == sample["metrics"]["phase_calls"] == 2
++        assert sample["metrics"]["granted_rows"] == quantum
++        assert sample["metrics"]["frame_restorations"] == int(cold)
++        if refuse:
++            assert refused_work and refused_work[0] > 0
++            assert sample["metrics"]["changed_rows"] > refused_work[0]
++            assert (
++                store.db.execute(
++                    "SELECT 1 FROM identities WHERE id = ?", (frame.document["journal_id"],)
++                ).fetchone()
++                is None
++            )
++        assert all(tag in root_children for tag in sample["delegates"])
++        return sample
++
++
++@pytest.mark.parametrize("quantum,cold", [(2, False), (4, True), (64, False)])
++def test_actual_native_batch_has_heterogeneous_validated_children(
++    journal, catalog, numeric_policy, quantum, cold
++):
++    batch_sample(journal, catalog, numeric_policy, quantum=quantum, cold=cold)
++
++
++def test_native_batch_rejects_work_and_input_and_multiplicity_mutations(
++    journal, catalog, numeric_policy
++):
++    sample = batch_sample(journal, catalog, numeric_policy, quantum=2, cold=False)
++    root = growth_binding(EntryReplay.advance)
++    projection = project_bindings((root,), numeric_policy=numeric_policy)
++    changed = deepcopy(sample)
++    changed["delegates"]["child"][0]["dimensions"]["constructor_frame_octets"] = (
++        sample["dimensions"]["child_constructor_frame_octets"] + 1
++    )
++    with pytest.raises(ValueError):
++        validate_execution_samples(
++            projection, root.declaration.id, [changed], numeric_policy=numeric_policy
++        )
++    changed = deepcopy(sample)
++    changed["delegates"]["child"][1]["metrics"]["sql_statements"] = 10**12
++    with pytest.raises(ValueError):
++        validate_execution_samples(
++            projection, root.declaration.id, [changed], numeric_policy=numeric_policy
++        )
++    changed = deepcopy(sample)
++    changed["delegates"]["child"].append(deepcopy(changed["delegates"]["child"][0]))
++    changed["dimensions"]["child_calls"] = 3
++    with pytest.raises(ValueError):
++        validate_execution_samples(
++            projection, root.declaration.id, [changed], numeric_policy=numeric_policy
++        )
++    for metric in ("phase_attempts", "granted_rows"):
++        changed = deepcopy(sample)
++        changed["metrics"][metric] = sample["dimensions"]["row_budget"] + 1
++        with pytest.raises(ValueError):
++            validate_execution_samples(
++                projection, root.declaration.id, [changed], numeric_policy=numeric_policy
++            )
++
++
++def test_native_batch_accounts_for_the_refused_steps_actual_mutations(
++    journal, catalog, numeric_policy
++):
++    batch_sample(journal, catalog, numeric_policy, quantum=2, cold=False, refuse=True)
+diff --git a/packages/riverhog-provenance/tests/test_entry_replay_publication_growth.py b/packages/riverhog-provenance/tests/test_entry_replay_publication_growth.py
+index 0375951b..7428fddf 100644
+--- a/packages/riverhog-provenance/tests/test_entry_replay_publication_growth.py
++++ b/packages/riverhog-provenance/tests/test_entry_replay_publication_growth.py
+@@ -156,6 +156,7 @@ def publication_fixture(build, specification, catalog):
+             (before, after, prefix_after, current.prefix.binding, str(case["epoch"]))
+         )
+         dimensions = {
++            "parent_commit": 1,
+             "retained_rows": sum(len(rows) for rows in original.values()),
+             "checkpoint_retained_rows": sum(
+                 len(original[name]) for name in ("journal_validation", "journal_prefix", "frames")
+diff --git a/riverhog/src/riverhog_core/growth_bounds.py b/riverhog/src/riverhog_core/growth_bounds.py
+index 84637f02..ea7850b7 100644
+--- a/riverhog/src/riverhog_core/growth_bounds.py
++++ b/riverhog/src/riverhog_core/growth_bounds.py
+@@ -59,7 +59,7 @@ def bound_envelope(
+             return arguments[expression.name]
+         if expression.op == "constant":
+             return expression
+-        if expression.op == "delegate":
++        if expression.op in {"delegate", "delegate_upper"}:
+             child = dict(binding.delegates)[expression.name]
+             return Expression(
+                 "product",
+diff --git a/tests/unit/test_growth_delegate_upper.py b/tests/unit/test_growth_delegate_upper.py
+new file mode 100644
+index 00000000..f7830214
+--- /dev/null
++++ b/tests/unit/test_growth_delegate_upper.py
+@@ -0,0 +1,315 @@
++from __future__ import annotations
++
++import copy
++import hashlib
++import os
++import weakref
++
++import pytest
++from riverhog_canonical_json import canonical_json_bytes
++from riverhog_growth_contracts import (
++    COUNT,
++    OCTETS,
++    Bound,
++    Declaration,
++    Dimension,
++    Expression,
++    NumericWorkPolicy,
++    NumericWorkRefused,
++    declare_growth,
++    evaluate_bound,
++    growth_binding,
++    project_bindings,
++    validate_execution_roots,
++    validate_execution_samples,
++    validate_projection,
++)
++
++from scripts.validation_numeric import numeric_policy_from_environment
++
++
++def dimension(name):
++    return Expression("dimension", name=name)
++
++
++def declaration(name, dimensions, bounds):
++    return Declaration(
++        id=f"fixture.{name}.growth/v1",
++        authority="fixture",
++        subjects=(f"fixture.{name}",),
++        scope="complete-bounded-owner-call",
++        starts_at="receive the independently admitted source and grant",
++        ends_at="receive all actual child visits",
++        dimensions=tuple(Dimension(name, COUNT, meaning) for name, meaning in dimensions),
++        bounds=tuple(bounds),
++        conditions=("Actual inputs and primitive visits are independently observed.",),
++        invariants=("Source grants, not invocation records, bound dispatch.",),
++        limitations=("The upper envelope need not equal the actual cumulative work.",),
++    )
++
++
++def bindings(*, op="delegate_upper", relation="upper", child_expression=None):
++    @declare_growth(
++        declaration(
++            "heterogeneous_leaf",
++            (("items", "Actual items consumed by this invocation."),),
++            (
++                Bound(
++                    "visits",
++                    COUNT,
++                    "equal",
++                    child_expression or dimension("items"),
++                    "One observed visit per actual item.",
++                ),
++            ),
++        )
++    )
++    def leaf(values):
++        visits = 0
++        for _value in values:
++            visits += 1
++        return visits
++
++    invocation = Expression(
++        op,
++        name="leaf",
++        metric="visits",
++        terms=(dimension("calls"), *((dimension("grant"),) if op == "delegate_upper" else ())),
++        arguments=(("items", dimension("max_items")),),
++    )
++
++    @declare_growth(
++        declaration(
++            "heterogeneous_parent",
++            (
++                ("calls", "Actual independently counted leaf invocations."),
++                ("grant", "Source-owned maximum admitted dispatches."),
++                ("max_items", "Input envelope established before invoking children."),
++            ),
++            (
++                Bound("visits", COUNT, relation, invocation, "Inclusive actual child visits."),
++                Bound("dispatches", COUNT, "upper", dimension("grant"), "Actual loop dispatches."),
++            ),
++        ),
++        delegates=(("leaf", leaf),),
++    )
++    def parent(sources, grant):
++        records = []
++        for values in sources[:grant]:
++            records.append((len(values), leaf(values)))
++        return records
++
++    return growth_binding(parent), growth_binding(leaf)
++
++
++def sample(binding, dimensions, metrics, delegates=None):
++    return {
++        "declaration": binding.declaration.id,
++        "declaration_sha256": hashlib.sha256(canonical_json_bytes(binding.project())).hexdigest(),
++        "dimensions": dimensions,
++        "metrics": metrics,
++        "delegates": {} if delegates is None else delegates,
++    }
++
++
++def observed(*, op="delegate_upper", sizes=(2, 7, 1)):
++    parent, leaf = bindings(op=op)
++    sources, grant = tuple(tuple(range(size)) for size in sizes), 3
++    envelope = max(map(len, sources), default=0)
++    actual = parent.operation(sources, grant)
++    root = sample(
++        parent,
++        {"calls": len(actual), "grant": grant, "max_items": envelope},
++        {"visits": sum(visits for _items, visits in actual), "dispatches": len(actual)},
++        {"leaf": [sample(leaf, {"items": items}, {"visits": visits}) for items, visits in actual]},
++    )
++    policy = numeric_policy_from_environment(os.environ)
++    return parent, leaf, project_bindings((parent,), numeric_policy=policy), root
++
++
++def validate(projection, parent, root, *, literal=False, policy=None):
++    policy = policy or numeric_policy_from_environment(os.environ)
++    if literal:
++        return validate_execution_roots(
++            canonical_json_bytes(projection),
++            [(parent.declaration.id, [root])],
++            numeric_policy=policy,
++        )
++    return validate_execution_samples(
++        projection, parent.declaration.id, [root], numeric_policy=policy
++    )
++
++
++@pytest.mark.parametrize("literal", [False, True])
++def test_same_owner_accepts_actual_heterogeneous_inputs_without_inventing_inputs(literal):
++    parent, leaf, projection, root = observed()
++    assert [row["dimensions"]["items"] for row in root["delegates"]["leaf"]] == [2, 7, 1]
++    assert root["metrics"] == {"visits": 10, "dispatches": 3}
++    assert dict(parent.delegates)["leaf"] is leaf.operation
++    assert (
++        evaluate_bound(
++            parent,
++            "visits",
++            root["dimensions"],
++            numeric_policy=numeric_policy_from_environment(os.environ),
++        )
++        == 21
++    )
++    usage = validate(projection, parent, root, literal=literal)
++    assert usage.original_metric_validations == 4
++    assert usage.composition_nodes and usage.consumed
++    exact, _leaf, exact_projection, exact_root = observed(op="delegate")
++    with pytest.raises(ValueError, match="contradict the declared composition"):
++        validate(exact_projection, exact, exact_root, literal=literal)
++
++
++@pytest.mark.parametrize("literal", [False, True])
++@pytest.mark.parametrize("sizes", [(), (7,), (7, 7, 7)])
++def test_zero_and_identical_calls_keep_exact_multiplicity(literal, sizes):
++    parent, _leaf, projection, root = observed(sizes=sizes)
++    validate(projection, parent, root, literal=literal)
++    exact, _leaf, exact_projection, exact_root = observed(op="delegate", sizes=sizes)
++    validate(exact_projection, exact, exact_root, literal=literal)
++
++
++@pytest.mark.parametrize("literal", [False, True])
++@pytest.mark.parametrize(
++    "defect", ["omitted", "extra", "oversized", "primitive", "digest", "identity", "grant"]
++)
++def test_invalid_child_records_and_unadmitted_work_fail(literal, defect):
++    parent, leaf, projection, root = observed()
++    children = root["delegates"]["leaf"]
++    if defect == "omitted":
++        children.pop()
++    elif defect == "extra":
++        children.append(copy.deepcopy(children[-1]))
++    elif defect == "oversized":
++        children[0] = sample(leaf, {"items": 8}, {"visits": 8})
++    elif defect == "primitive":
++        children[0]["metrics"]["visits"] += 1
++    elif defect == "digest":
++        children[0]["declaration_sha256"] = "0" * 64
++    elif defect == "identity":
++        children[0]["declaration"] = parent.declaration.id
++    else:
++        children.append(copy.deepcopy(children[-1]))
++        root["dimensions"]["calls"] = 4
++        # A forged lower loop/visit counter cannot turn records into a grant.
++        root["metrics"] = {"visits": 0, "dispatches": 0}
++    with pytest.raises(ValueError):
++        validate(projection, parent, root, literal=literal)
++
++
++def test_source_evaluation_rejects_call_count_above_admitted_limit():
++    parent, _leaf = bindings()
++    with pytest.raises(ValueError, match="source call limit"):
++        evaluate_bound(
++            parent,
++            "visits",
++            {"calls": 4, "grant": 3, "max_items": 7},
++            numeric_policy=numeric_policy_from_environment(os.environ),
++        )
++
++
++@pytest.mark.parametrize("relation", ["equal", "big_o"])
++def test_envelopes_cannot_establish_a_stronger_or_asymptotic_relation(relation):
++    with pytest.raises(ValueError, match="upper parent relation"):
++        bindings(relation=relation)
++
++
++@pytest.mark.parametrize("defect", ["missing_limit", "unit", "unknown", "equality"])
++def test_literal_envelope_is_closed_typed_and_declaration_bound(defect):
++    parent, _leaf, projection, root = observed()
++    bound = projection["declarations"][parent.declaration.id]["bounds"]["visits"]
++    expression = bound["expression"]
++    if defect == "missing_limit":
++        del expression["call_limit"]
++    elif defect == "unit":
++        expression["call_limit"] = {"op": "constant", "value": 3, "unit": [list(t) for t in OCTETS]}
++    elif defect == "unknown":
++        expression["op"] = "subtract"
++    else:
++        bound["relation"] = "equal"
++    with pytest.raises(ValueError):
++        validate_projection(projection, numeric_policy=numeric_policy_from_environment(os.environ))
++    with pytest.raises(ValueError):
++        validate(projection, parent, root, literal=True)
++
++
++def test_mutated_source_callee_cannot_introduce_nonmonotone_algebra():
++    child_expression = dimension("items")
++    parent, _leaf = bindings(child_expression=child_expression)
++    object.__setattr__(child_expression, "op", "subtract")
++    try:
++        with pytest.raises(ValueError, match="closed monotone algebra"):
++            evaluate_bound(
++                parent,
++                "visits",
++                {"calls": 1, "grant": 3, "max_items": 7},
++                numeric_policy=numeric_policy_from_environment(os.environ),
++            )
++    finally:
++        object.__setattr__(child_expression, "op", "dimension")
++
++
++@pytest.mark.parametrize("literal", [False, True])
++def test_numeric_allowance_is_independent_and_refusal_is_not_partial_success(literal):
++    parent, _leaf, projection, root = observed()
++    policy = numeric_policy_from_environment(os.environ)
++    usage = validate(projection, parent, root, literal=literal, policy=policy)
++    with pytest.raises(NumericWorkRefused, match="work_allowance_exhausted"):
++        validate(
++            projection,
++            parent,
++            root,
++            literal=literal,
++            policy=NumericWorkPolicy(usage.consumed - 1, policy.max_integer_bits),
++        )
++    wide = copy.deepcopy(root)
++    wide["dimensions"]["max_items"] = 1 << policy.max_integer_bits
++    with pytest.raises(NumericWorkRefused, match="operand_width"):
++        validate(projection, parent, wide, literal=literal, policy=policy)
++    validate(projection, parent, root, literal=literal, policy=policy)
++
++
++@pytest.mark.parametrize("literal", [False, True])
++def test_successful_envelope_scope_releases_original_child_mappings(literal):
++    class WeakDict(dict):
++        pass
++
++    parent, _leaf, projection, root = observed()
++    root["delegates"]["leaf"][0]["dimensions"] = WeakDict(items=2)
++    reference = weakref.ref(root["delegates"]["leaf"][0]["dimensions"])
++    validate(projection, parent, root, literal=literal)
++    del root
++    assert reference() is None
++
++
++@pytest.mark.parametrize("literal", [False, True])
++@pytest.mark.parametrize("changed", [None, -1, "wide"])
++def test_envelope_rereads_and_admits_original_mutable_child_values(literal, changed):
++    parent, _leaf, projection, root = observed()
++    policy = numeric_policy_from_environment(os.environ)
++    replacement = 1 << policy.max_integer_bits if changed == "wide" else changed
++
++    class ChangingDimensions(dict):
++        reads = 0
++
++        def __getitem__(self, key):
++            self.reads += 1
++            return super().__getitem__(key) if self.reads == 1 else replacement
++
++    dimensions = ChangingDimensions(items=2)
++    root["delegates"]["leaf"][0]["dimensions"] = dimensions
++    with pytest.raises(ValueError):
++        validate(projection, parent, root, literal=literal, policy=policy)
++    assert dimensions.reads == 2
++
++
++def test_envelope_identity_differs_from_exact_delegate_identity():
++    parent, _leaf, _projection, root = observed()
++    exact, _leaf, projection, _root = observed(op="delegate")
++    assert parent.declaration.id == exact.declaration.id
++    assert parent.project() != exact.project()
++    with pytest.raises(ValueError, match="declaration digest"):
++        validate(projection, exact, root)

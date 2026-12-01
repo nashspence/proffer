@@ -1,0 +1,14 @@
+......................................................................F  [100%]
+=================================== FAILURES ===================================
+_ test_projection_reader_preserves_a_bounded_complete_metadata_capacity[131072] _
+tests/unit/test_growth_declarations.py:347: in test_projection_reader_preserves_a_bounded_complete_metadata_capacity
+    (binding,), numeric_policy=numeric_policy_from_environment(os.environ)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validation_numeric.py:153: in numeric_policy_from_environment
+    return _from_identity(
+scripts/validation_numeric.py:119: in _from_identity
+    raise NumericConfigurationError(
+E   scripts.validation_numeric.NumericConfigurationError: qualification numeric reader identity is stale or mismatched
+=========================== short test summary info ============================
+FAILED tests/unit/test_growth_declarations.py::test_projection_reader_preserves_a_bounded_complete_metadata_capacity[131072]
+1 failed, 70 passed in 16.84s

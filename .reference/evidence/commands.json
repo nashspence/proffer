@@ -1,0 +1,41 @@
+{
+  "note": "Reproduction selections are finite confidence groups, not a qualification plan. Groups overlap earlier logs. Run from the isolated patched Riverhog checkout with its locked environment; do not raise the numeric profile.",
+  "pytest_prefix": [
+    "-q",
+    "--tb=short"
+  ],
+  "numeric_admission": "Before pytest.main, call scripts.validation_numeric.bind_numeric_environment(os.environ, scripts.validation_numeric.qualification_numeric_policy()). The unchanged profile is max_work=907920445364, max_integer_bits=84; the helper binds the actual loaded reader digest.",
+  "groups": {
+    "growth": [
+      "tests/unit/test_growth_delegate_upper.py",
+      "tests/unit/test_growth_declarations.py"
+    ],
+    "native": [
+      "packages/riverhog-provenance/tests/test_entry_replay_batch_growth.py",
+      "packages/riverhog-provenance/tests/test_entry_replay.py::test_batch_rechecks_its_exact_bindings_before_parent_publication",
+      "packages/riverhog-provenance/tests/test_entry_replay.py::test_batch_interrupt_after_private_mutation_rolls_back_exact_checkpoint",
+      "packages/riverhog-provenance/tests/test_entry_replay.py::test_unacknowledged_batch_rolls_back_frame_and_continuation",
+      "packages/riverhog-provenance/tests/test_entry_replay.py::test_capacity_receives_prior_work_and_rolls_back_unadmitted_step",
+      "packages/riverhog-provenance/tests/test_entry_replay.py::test_first_step_capacity_rollback_keeps_the_admitted_frame",
+      "packages/riverhog-provenance/tests/test_entry_replay.py::test_first_publication_capacity_rolls_back_prefix_without_reparsing"
+    ],
+    "consumer-final": [
+      "tests/unit/test_upload_journal_validation_owner.py::test_capacity_pause_keeps_the_same_live_worker_and_unfinished_atom",
+      "tests/unit/test_upload_journal_validation_owner.py::test_real_worker_exit_adopts_committed_prefix_before_catalog_publication",
+      "tests/unit/test_upload_journal_validation_owner.py::test_changed_rank_manifest_cannot_advance_even_a_non_graph_unit",
+      "tests/unit/test_upload_journal_validation_custody.py::test_final_independent_native_readers_keep_the_original_slot_and_live_body"
+    ],
+    "additional-consumer": [
+      "tests/unit/test_upload_journal_validation_owner.py::test_stale_catalog_worker_cannot_publish_native_progress",
+      "tests/unit/test_upload_journal_validation_owner.py::test_service_advances_the_same_native_worker_through_bounded_units",
+      "tests/unit/test_journal_validation_handoff.py::test_unrelated_catalog_work_progresses_during_native_computation",
+      "packages/riverhog-client/tests/test_canonical_production.py::test_member_journal_preserves_exact_source_record_and_delivered_hint",
+      "tests/unit/test_upload_journal_prepared_continuation.py::test_actual_prepared_caller_rejects_corruption_and_retries_same_native_owner[rank-vertex]",
+      "tests/unit/test_journal_validation_handoff.py::test_stale_success_and_failure_cannot_publish_or_read_replacement[capture_source_sha256-False]",
+      "tests/unit/test_journal_validation_handoff.py::test_stale_success_and_failure_cannot_publish_or_read_replacement[capture_source_sha256-True]"
+    ]
+  },
+  "same_input": "Run .reference/native-counts.py measure .reference/fixtures/primary.journal OUTPUT.json under the base or reference Riverhog source imports. The fixture was created once by the actual build_member_journal producer on the base; preserve its bytes for comparison.",
+  "baseline_imports": "For baseline count reproduction, place the base checkout packages/riverhog-growth-contracts/src and packages/riverhog-provenance/src first on PYTHONPATH. Other workspace packages are unchanged by this patch except Core bound_envelope operator recognition, which is not on this validation path.",
+  "known_blocker": "The existing broad test_entry_replay_advance_growth.py retains its original 1/16/64 matrix, but its old single-prebranch selector rejects rows != 1. Migrating that witness across actual heterogeneous generic/row/lifecycle/correction/DAG/publication trajectories is required before integration; do not reduce its matrix."
+}

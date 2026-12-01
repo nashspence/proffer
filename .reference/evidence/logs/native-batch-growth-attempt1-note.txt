@@ -1,0 +1,7 @@
+First confidence attempt failed in observer setup, before an actual child execution:
+  test_actual_native_batch_has_heterogeneous_validated_children[2-False]
+  dimensions_for -> growth_binding(EntryReplay._row)
+  ValueError: operation has no exact source-owned growth binding
+Result: 1 failed in 2.78s.
+The observer had replaced EntryReplay._row with its instrumentation wrapper; the exact-binding guard correctly refused that wrapper. Input-only inspection now temporarily restores the original source method references while recording is suspended. Production execution retains instrumentation, and identity checks were not relaxed.
+The initial log file was inadvertently reused on retry; the failure is retained here as an explicit note, not represented as a complete original log. The complete retry output is native-batch-growth-attempt2.log.

@@ -1,0 +1,23 @@
+E501 Line too long (107 > 100)
+   --> packages/riverhog-provenance/src/riverhog_provenance/_entry_preparation.py:300:101
+    |
+298 |         conditions=(
+299 |             *base.conditions[:-1],
+300 |             "Read-only planning may share its containing owner transaction; application requires it open.",
+    |                                                                                                     ^^^^^^^
+301 |             "Application receives the exact proposal admitted under the recorded row/byte budget; "
+302 |             "the owner composes transaction control and parent publication.",
+    |
+
+E501 Line too long (102 > 100)
+   --> packages/riverhog-provenance/src/riverhog_provenance/_online_dag.py:291:101
+    |
+289 |             "Start and replacement use row_budget=1; their metadata envelope includes all "
+290 |             "input operation and replacement run identities.",
+291 |             "Planning runs under its current owner; application receives the exact prepared proposal "
+    |                                                                                                     ^^
+292 |             "inside the owning checkpoint transaction.",
+293 |         ),
+    |
+
+Found 2 errors.

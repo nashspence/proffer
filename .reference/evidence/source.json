@@ -1,0 +1,12 @@
+{
+  "base_commit": "e45173852e881ec4af1d4d5f04f635a353d999b4",
+  "base_tree": "008b1585bbf0ae0512273b62189020ffd7df5246",
+  "original_comment": "https://github.com/nashspence/riverhog/issues/991#issuecomment-7297574222",
+  "original_prototype_sha256": "d1d24b92cabfe15c9afad987a611707699b5c8da9cb22652bb59f5282627a9ab",
+  "reference_patch_sha256": "c190e026b69544821e0a82f6fc7514e87fcad62b187e1296a502dbd0f87c7ab9",
+  "reference_tree": "3ff77656424c76ce5b6208cd56d11cfa9c3ef838",
+  "reconstruction": "An isolated Git index read from the base, then git apply --cached of the supplied patch, produced the reference tree exactly.",
+  "growth_reader_sha256": "2aee0a5aae5626ff30758cebed512a1fee3c6562b97525461228a8e711dcd4b1",
+  "entry_replay_sha256": "f7bc7742079fd9b2998da93f6e64b19484ae57ee1762d2166351179ec0c81333",
+  "environment": "Linux x86_64; repository-pinned CPython 3.12.3; SQLite 3.45.1; uv.lock dependencies, pytest 9.1.1; native extension built with GCC. Environment installation used uv 0.13.9 (mise specifies 0.11.24). No installed-artifact, provider, or environment qualification."
+}

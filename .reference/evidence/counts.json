@@ -1,0 +1,31 @@
+{
+  "scope": "One fixed real-producer journal, validated separately on base and reference; work counts only, no elapsed-performance inference.",
+  "base_commit": "e45173852e881ec4af1d4d5f04f635a353d999b4",
+  "reference_source_tree": "3ff77656424c76ce5b6208cd56d11cfa9c3ef838",
+  "baseline": {
+    "scope": "measure",
+    "input_sha256": "329c295a6bef3e005ead96b8426b957841250168b5c2e5a1c0b83021744d4b89",
+    "input_bytes": 11323,
+    "frames": 2,
+    "materialized_summary_sha256": "4e6793afcbb664d2791b614e2813919b606a57e8c6063b70a74fdaf3b43a942a",
+    "counts": {
+      "EntryReplay.advance": 237,
+      "ValidationLedger._publish": 241,
+      "JournalValidationSession.advance": 244,
+      "JournalPrefix.prepare": 2
+    }
+  },
+  "reference": {
+    "scope": "measure",
+    "input_sha256": "329c295a6bef3e005ead96b8426b957841250168b5c2e5a1c0b83021744d4b89",
+    "input_bytes": 11323,
+    "frames": 2,
+    "materialized_summary_sha256": "4e6793afcbb664d2791b614e2813919b606a57e8c6063b70a74fdaf3b43a942a",
+    "counts": {
+      "EntryReplay.advance": 145,
+      "ValidationLedger._publish": 149,
+      "JournalValidationSession.advance": 152,
+      "JournalPrefix.prepare": 2
+    }
+  }
+}

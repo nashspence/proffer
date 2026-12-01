@@ -1,0 +1,9 @@
+CONFIDENCE ONLY ['tests/unit/test_upload_journal_validation_owner.py::test_capacity_pause_keeps_the_same_live_worker_and_unfinished_atom', 'tests/unit/test_upload_journal_validation_owner.py::test_real_worker_exit_adopts_committed_prefix_before_catalog_publication', 'tests/unit/test_upload_journal_validation_owner.py::test_changed_rank_manifest_cannot_advance_even_a_non_graph_unit', 'tests/unit/test_upload_journal_validation_custody.py::test_final_independent_native_readers_keep_the_original_slot_and_live_body']
+....                                                                     [100%]
+============================= slowest 4 durations ==============================
+7.58s call     tests/unit/test_upload_journal_validation_owner.py::test_real_worker_exit_adopts_committed_prefix_before_catalog_publication
+2.91s call     tests/unit/test_upload_journal_validation_owner.py::test_capacity_pause_keeps_the_same_live_worker_and_unfinished_atom
+1.62s call     tests/unit/test_upload_journal_validation_custody.py::test_final_independent_native_readers_keep_the_original_slot_and_live_body
+1.13s call     tests/unit/test_upload_journal_validation_owner.py::test_changed_rank_manifest_cannot_advance_even_a_non_graph_unit
+4 passed in 17.55s
+RESULT 0 ELAPSED 18.973

@@ -1,0 +1,30 @@
+E501 Line too long (107 > 100)
+    --> packages/riverhog-provenance/src/riverhog_provenance/_entry_replay.py:2251:101
+     |
+2249 |         invariants=(
+2250 |             "The current entry and exact parent source/worker ownership retain every native check.",
+2251 |             "The one parent publication receives all completed child changes and exact prefix atomically.",
+     |                                                                                                     ^^^^^^^
+2252 |             (
+2253 |                 "Cold state restores only its unfinished current "
+     |
+
+F401 [*] `dataclasses.replace` imported but unused
+  --> packages/riverhog-provenance/tests/test_entry_replay_batch_growth.py:8:25
+   |
+ 6 | from contextlib import closing, contextmanager
+ 7 | from copy import deepcopy
+ 8 | from dataclasses import replace
+   |                         ^^^^^^^
+ 9 |
+10 | import pytest
+   |
+help: Remove unused import: `dataclasses.replace`
+  |
+7 | from copy import deepcopy
+  - from dataclasses import replace
+8 |
+  |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

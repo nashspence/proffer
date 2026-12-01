@@ -1,0 +1,8 @@
+CONFIDENCE ONLY ['tests/unit/test_upload_journal_prepared_continuation.py::test_actual_prepared_caller_rejects_corruption_and_retries_same_native_owner[rank-vertex]', 'tests/unit/test_journal_validation_handoff.py::test_stale_success_and_failure_cannot_publish_or_read_replacement[capture_source_sha256-False]', 'tests/unit/test_journal_validation_handoff.py::test_stale_success_and_failure_cannot_publish_or_read_replacement[capture_source_sha256-True]']
+...                                                                      [100%]
+============================= slowest 3 durations ==============================
+3.53s call     tests/unit/test_upload_journal_prepared_continuation.py::test_actual_prepared_caller_rejects_corruption_and_retries_same_native_owner[rank-vertex]
+2.12s call     tests/unit/test_journal_validation_handoff.py::test_stale_success_and_failure_cannot_publish_or_read_replacement[capture_source_sha256-False]
+1.95s call     tests/unit/test_journal_validation_handoff.py::test_stale_success_and_failure_cannot_publish_or_read_replacement[capture_source_sha256-True]
+3 passed in 11.92s
+RESULT 0 ELAPSED 13.389
