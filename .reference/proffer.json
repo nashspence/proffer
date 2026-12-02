@@ -1,0 +1,88 @@
+{
+  "kind": "handoff",
+  "issue": "https://github.com/nashspence/fishhat/issues/457",
+  "purpose": "Integrate maintainer-approved initial Fishhat viability maxima, reconcile the complete current issue surface, and establish explicit scoped implementation resumption and contractual CI acceptance without changing required outcomes.",
+  "producer": [
+    "ChatGPT research/design agent with independent source, scope and publication review"
+  ],
+  "requester": "Fishhat maintainer through the originating user instruction",
+  "first_step": "Read handoffs/fishhat-performance/HANDOFF.md and the owning issue; treat numerical approval as settled, reconcile the issue surface and prepare the two actual #451 bindings/exact-candidate CI path. Establish the specified readiness packet before recording paused native work as resumed.",
+  "source": {
+    "repository": "nashspence/fishhat",
+    "base": {
+      "ref": "main",
+      "commit": "544c52dde66e79d4c9dabfebc2f76bb2390a49f9"
+    },
+    "work_state": "unchanged"
+  },
+  "artifacts": [
+    "handoffs/fishhat-performance/.gitattributes",
+    "handoffs/fishhat-performance/HANDOFF.md",
+    "handoffs/fishhat-performance/ISSUE-SURFACE.md",
+    "handoffs/fishhat-performance/VALIDATION.md",
+    "handoffs/fishhat-performance/approved-workloads.json",
+    "handoffs/fishhat-performance/evidence/current-issue-audit.zip",
+    "handoffs/fishhat-performance/evidence/original-proposal.pdf",
+    "handoffs/fishhat-performance/evidence/original-proposed-workloads.json",
+    "handoffs/fishhat-performance/evidence/original-research-evidence.zip",
+    "handoffs/fishhat-performance/evidence/pause-authorization-audit.md",
+    "handoffs/fishhat-performance/evidence/proffer-handoff-review.md",
+    "handoffs/fishhat-performance/evidence/source-provenance.json",
+    "handoffs/fishhat-performance/initial-limits.json",
+    "handoffs/fishhat-performance/issue-adjustment-map.json",
+    "handoffs/fishhat-performance/verify_handoff.py"
+  ],
+  "checks": [
+    {
+      "command": "python -m pip install -r requirements-dev.txt",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Reference packet in the handoff/fishhat-451-approved-performance-20261202 worktree, based on Proffer 2ce5e15c3191fcdc2be70213c0170f57c852a883; Fishhat 544c52dde66e79d4c9dabfebc2f76bb2390a49f9 unchanged. Published identity is recorded outside this commit in Fishhat #457."
+      },
+      "environment": "CPython 3.12.3; jsonschema 4.26.0; local reference validation only, not the production prepared profile.",
+      "notes": "Requirements already satisfied."
+    },
+    {
+      "command": "python -m unittest discover -s tests",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Reference packet in the handoff/fishhat-451-approved-performance-20261202 worktree, based on Proffer 2ce5e15c3191fcdc2be70213c0170f57c852a883; Fishhat 544c52dde66e79d4c9dabfebc2f76bb2390a49f9 unchanged. Published identity is recorded outside this commit in Fishhat #457."
+      },
+      "environment": "CPython 3.12.3; jsonschema 4.26.0; local reference validation only, not the production prepared profile.",
+      "notes": "3 tests passed."
+    },
+    {
+      "command": "python check.py .reference/proffer.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Reference packet in the handoff/fishhat-451-approved-performance-20261202 worktree, based on Proffer 2ce5e15c3191fcdc2be70213c0170f57c852a883; Fishhat 544c52dde66e79d4c9dabfebc2f76bb2390a49f9 unchanged. Published identity is recorded outside this commit in Fishhat #457."
+      },
+      "environment": "CPython 3.12.3; jsonschema 4.26.0; local reference validation only, not the production prepared profile.",
+      "notes": "Current handoff record validated."
+    },
+    {
+      "command": "python handoffs/fishhat-performance/verify_handoff.py",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Reference packet in the handoff/fishhat-451-approved-performance-20261202 worktree, based on Proffer 2ce5e15c3191fcdc2be70213c0170f57c852a883; Fishhat 544c52dde66e79d4c9dabfebc2f76bb2390a49f9 unchanged. Published identity is recorded outside this commit in Fishhat #457."
+      },
+      "environment": "CPython 3.12.3; jsonschema 4.26.0; local reference validation only, not the production prepared profile.",
+      "notes": "Original evidence hashes and all unchanged numerical rows, archive consistency, complete 170-issue inventory and 151 advisory dispositions passed."
+    },
+    {
+      "command": "Fishhat native performance contract acceptance",
+      "result": "not-run",
+      "reason": "This publication supplies approved design and an integration handoff. Real reviewed bindings, current qualified resources, candidate-associated acceptance and native implementation evidence remain integration work."
+    }
+  ],
+  "limitations": [
+    "Numerical approval does not activate performance authority, establish a production pass or automatically lift the maintainer's implementation pause.",
+    "Current issue/PR/profile snapshots can change; refresh exact candidate and dependency state at integration. Old artifact labels remain historical.",
+    "The original diagnostic used ordinary-enrollment substitutions and development Python 3.12.3; it cannot qualify the actual Python 3.12.16 prepared profile.",
+    "The full native catalogue, bootstrap kit and large release facilities require exact reviewed bindings and native evidence. No product source or native workflow changed for this handoff."
+  ]
+}

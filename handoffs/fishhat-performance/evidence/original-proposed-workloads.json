@@ -1,0 +1,431 @@
+{
+  "document_type": "review_proposal_not_performance_authority",
+  "status": "PROPOSED_NOT_APPROVED_NOT_ACTIVATED",
+  "date": "2026-12-02",
+  "timezone": "America/Los_Angeles",
+  "fishhat_revision": "544c52dde66e79d4c9dabfebc2f76bb2390a49f9",
+  "shared_revision": "dad330df42c49a4096f2ac0f3d0fa4a33ff3084c",
+  "numerical_method": "Operator-use design requirements and explicit work/extent reasoning; not fit to observed maxima.",
+  "canonical_operations": [
+    {
+      "id": "inspect_context",
+      "family": "Observe and review",
+      "seconds": 2,
+      "ssh_seconds": 5,
+      "workload": "1 owner; 16 authorized resources; 256 inline operation-history entries; one 2 MiB referenced observation. All other fixture records are inline and fixed by digest.",
+      "start": "Fresh installed client starts; owner is already running; actual principal must authenticate.",
+      "finish": "All selected resources, pages and referenced bytes received and verified; final output consumed; client and owned children exit.",
+      "config": "2 s direct; 5 s one fresh loopback SSH channel. Exactly 18 sequential exchanges: discover 1, observe 2 (page 8), history 4 (page 64), record.read 11. No shared SSH master.",
+      "why": "Routine situational inspection should remain a brief foreground interaction. SSH has a separate explicit connection/startup envelope.",
+      "sources": [
+        "S5",
+        "S15",
+        "S27"
+      ]
+    },
+    {
+      "id": "prepare_host_plan",
+      "family": "Observe and review",
+      "seconds": 2,
+      "ssh_seconds": 5,
+      "workload": "One host owner; exact 16-member intent (8 files of 8 KiB each, 4 groups of 2 members each from 8 existing fixture users, 4 services with pinned start/reload/health behavior); 64 KiB source; exact current preimages; materials already present.",
+      "start": "Fresh client starts with exact source and current authority; no precomputed Plan.",
+      "finish": "Complete independently readable Plan and all required referenced evidence returned, with exact effects, preconditions and consequences. No mutation promised.",
+      "config": "Direct 2 s; one fresh loopback SSH session 5 s. Native observations and required source validation are included.",
+      "why": "Plan review is an interactive step. Human approval follows this completed operation and precedes apply.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    {
+      "id": "capture_live_scope",
+      "family": "Capture and apply host changes",
+      "seconds": 5,
+      "workload": "Approved scope of 256 ordinary files, 64 MiB total, 64 changed and 192 unchanged; exact preimage and proposed source closure; no secret harvesting.",
+      "start": "Fresh client starts the approved capture request; no captured proposal exists.",
+      "finish": "Complete proposed source tree and retained bytes, including unchanged files, verified and readable under the exact preimage. Publication/activation remains separate.",
+      "config": "One installed host owner; controlled local transport; exact filename/content manifest. A file-count fixture is not a product extent cap.",
+      "why": "A modest live edit capture should remain a short foreground action despite reading and retaining every selected file.",
+      "sources": [
+        "S4",
+        "S2"
+      ]
+    },
+    {
+      "id": "apply_host_plan",
+      "family": "Capture and apply host changes",
+      "seconds": 10,
+      "workload": "Exact approved Plan for 8 files of 8 KiB each, 4 groups of 2 members each from 8 existing fixture users, and 4 services with pinned start/reload/health behavior; all 16 targets change; 4 native service starts/reloads and health checks; existing runtimes and required material.",
+      "start": "Fresh client submits the already approved exact Plan, through one authenticated channel. Queue/admission and current checks are timed.",
+      "finish": "Every promised native effect has a known outcome; selected services pass required native checks; unmanaged state is preserved; required result is committed and fully returned.",
+      "config": "16 real members. p1, p2 and p4 are separate cases only when production supports each. Equal 10 s maxima make no speedup promise.",
+      "why": "A small configuration change should complete within one focused operator wait, including its actual effects and custody.",
+      "sources": [
+        "S4",
+        "S16"
+      ]
+    },
+    {
+      "id": "upgrade_stateful_app",
+      "family": "Stateful application lifecycle",
+      "seconds": 30,
+      "cold_closure_seconds": 60,
+      "workload": "1 app, 3 components (web, database, maintenance), 1 preserved 64 MiB dataset, 1 secret binding, 256 MiB transferred new image/material closure with 512 MiB expanded bytes and 4096 regular files. The exact native image manifest fixes other entries. A fixed migration changes 1 MiB of logical app records and independent invariants check the full result.",
+      "start": "Fresh client starts an approved upgrade of a running app. Required new images are absent locally but available from the declared local source.",
+      "finish": "Required-on-change checkpoint capture/store/verification, acquisition/receiving, migration, projection, readiness, serving checks and durable outcome all complete.",
+      "config": "30 s routine case: old release/secret closure is already retained in independent custody; current reuse permission and required re-verification still run. Separate 60 s case starts without that reusable old closure and must retain it. Rootless native runtime/storage/capture providers must be pinned.",
+      "why": "A small stateful transition should fit a short maintenance wait. Cold recovery material is explicitly more work, not silently prewarmed away.",
+      "sources": [
+        "S6",
+        "S17"
+      ]
+    },
+    {
+      "id": "restart_stateful_app",
+      "family": "Stateful application lifecycle",
+      "seconds": 10,
+      "workload": "Same app and 64 MiB data, unchanged accepted release and credentials, 3 component roles; no image acquisition or schema transition.",
+      "start": "Fresh client requests restart with actual current authority.",
+      "finish": "Old relevant processes have ceased; admitted replacement components satisfy required readiness/serving and app invariants; result is retained and returned.",
+      "config": "Same-release restart only. Repair that requires migration, restore or new material belongs to its corresponding larger operation.",
+      "why": "A routine restart should remain a small foreground task, while still checking usable service.",
+      "sources": [
+        "S4",
+        "S17"
+      ]
+    },
+    {
+      "id": "discover_and_replay",
+      "family": "Resolve retained accepted work",
+      "seconds": 2,
+      "ssh_seconds": 5,
+      "workload": "1 owner; 256 retained operation records, terminal and held work mixed; lost client IDs/reply; exact recorded input and result closure up to 2 MiB in the fixed layout.",
+      "start": "Fresh client starts with current principal authority but without a saved operation ID or result.",
+      "finish": "Owner-based discovery and exact replay return the original complete result; independent effect witnesses establish that no accepted effect ran twice.",
+      "config": "2 s direct; 5 s fresh single-channel loopback SSH. Separate from executing unfinished work.",
+      "why": "Recovering context or a lost reply should cost an interactive read, not repeat the change.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "id": "resume_host_change",
+      "family": "Resolve retained accepted work",
+      "seconds": 10,
+      "workload": "The 16-member host change interrupted after 8 known completed effects; 256 history entries; client/driver state discarded; exact fault point and residual work fixed by the binding.",
+      "start": "Fresh recovery client starts after the injected interruption; required current authority and old-writer/executor exclusion are established inside the operation.",
+      "finish": "Original accepted intent reaches its verified final state with no duplicate effects and complete retained evidence; all owned recovery work has ceased.",
+      "config": "A known recoverable interruption. Uncertain effects or unavailable fencing remain held and cannot be counted as a successful completion; blocked-response cases have separate semantics.",
+      "why": "Recovery from a small interrupted change should be practical within the same operator wait class, including reconstruction and remaining work.",
+      "sources": [
+        "S4",
+        "S16",
+        "S20"
+      ]
+    },
+    {
+      "id": "backup_1g",
+      "family": "Protect and recover data",
+      "seconds": 120,
+      "workload": "1 GiB application dataset D plus 256 MiB distinct release/config/image closure C and one secret binding; all bytes new to the backend; exact content manifest; incompressible baseline.",
+      "start": "Fresh client requests the approved backup while the app is live; no pre-created capture or backend result.",
+      "finish": "Native consistency/capture obligations, sealing, transfer/receiving, backend verification, exact immutable result and required retained closure all complete; app returns to its required state.",
+      "config": "Controlled local backup backend on a separate declared resource; 4096 data files/objects plus fixed C manifest, or a separately bound database-native capture of the same logical extent. No compression/dedup shortcut in baseline.",
+      "why": "A substantial 1 GiB checkpoint should fit a two-minute attended protection operation, including all custody rather than transfer alone.",
+      "sources": [
+        "S4",
+        "S17",
+        "S18"
+      ]
+    },
+    {
+      "id": "drill_and_dispose_1g",
+      "family": "Protect and recover data",
+      "seconds": 180,
+      "workload": "The retained 1 GiB D + 256 MiB C checkpoint; isolated app account/namespace and fresh restore target; complete native application invariants; exact approved disposal frontier.",
+      "start": "Fresh client starts the independently approved drill/disposal workflow with the retained backup available; no restored workspace exists.",
+      "finish": "Receive/verify/restore, isolated application start and full invariant readback, immutable drill result, and separately approved cleanup of temporary drill resources all finish.",
+      "config": "No production writer authority. This composite includes disposal; the base app.drill action can otherwise succeed with cleanup pending.",
+      "why": "A useful drill should be frequent enough to run as a short attended exercise, including disposal costs.",
+      "sources": [
+        "S4",
+        "S18",
+        "S28"
+      ]
+    },
+    {
+      "id": "recover_from_independent_kit_1g",
+      "family": "Protect and recover data",
+      "seconds": 300,
+      "workload": "Fresh explicitly enrolled base-OS host; 1 GiB D + 256 MiB C; independent bootstrap kit K (owner runtime, wheels, launcher, installer and manifests), proposed envelope <=128 MiB archives, <=512 MiB retained archives plus installed files, <=4096 regular files, fixed exact manifest including directories and symlinks at binding review.",
+      "start": "Fresh recovery command starts; base OS, network/storage access and authorized decryption credentials exist. Git/registry/directory/trackers and original management services are unavailable.",
+      "finish": "Install and verify retained qualified artifacts; reconstruct accounts and owner state; establish current authority and positive single-writer exclusion; restore, start and independently verify service/data/credentials; retain complete outcome.",
+      "config": "No source compilation, OS installation or interactive key retrieval. Those are separate stated preparation operations. K is a proposed fixture envelope, not a measured current bundle or production size cap.",
+      "why": "A small total-loss service recovery should complete within five minutes once the operator has a usable enrolled machine and the independent kit.",
+      "sources": [
+        "S19",
+        "S20",
+        "S26"
+      ]
+    },
+    {
+      "id": "relocate_stateful_app_1g",
+      "family": "Protect and recover data",
+      "seconds": 360,
+      "workload": "Two already enrolled hosts; one live app with 1 GiB D + 256 MiB C; distinct source and target writer authority; exact allowed cutover and first-write decisions.",
+      "start": "Fresh client starts the independently approved relocation from the live original; no final capture or restored target is precomputed.",
+      "finish": "Source quiescence/capture, required new backup, target receive/restore, positive writer exclusion, approved first write and serving/credential cutover, data verification and required old-path retention/disposal all complete.",
+      "config": "Complete cross-owner move; required old data may remain protected by its contract. Retention obligations are satisfied explicitly, not hidden as unfinished cleanup.",
+      "why": "Six minutes covers fresh protection, restoration and cutover as one operation; a restore-only measurement cannot establish relocation cost.",
+      "sources": [
+        "S20",
+        "S19"
+      ]
+    },
+    {
+      "id": "cleanup_reviewed_frontier",
+      "family": "Safe reclamation",
+      "seconds": 10,
+      "workload": "64 inventoried resources with 16 exact eligible candidates totaling 64 MiB; at least 8 independently protected non-candidates; current protection changes checked at use.",
+      "start": "Fresh client submits the exact reviewed cleanup frontier under current authority.",
+      "finish": "Each selected candidate has one complete removed/already-absent outcome, receipt and required synchronization; every protected non-candidate remains unchanged.",
+      "config": "No promise to reach a whole-store fixed point. No global prune or guessed total count. Changed protection must safely block rather than delete.",
+      "why": "A small exact cleanup batch should be fast enough for ordinary maintenance while preserving the protection checks that authorize it.",
+      "sources": [
+        "S4",
+        "S28"
+      ]
+    }
+  ],
+  "native_catalogue_profile": {
+    "qualified": false,
+    "profile_id": null,
+    "proposed_facility": "Linux x86-64; 4 available CPU cores; >=14 GiB effective memory; selected installed native provider/runtime and exact application fixture; controlled local endpoints; sufficient independently declared capacity for all live, backup and restored copies.",
+    "required_before_activation": "Pin actual OS/kernel/runtime/provider versions, artifacts, filesystem/network/storage identities, fixture bytes/files/graph and independent verifiers; qualify the profile and native semantics. Prepared ext4 v2 is not this profile."
+  },
+  "initial_limits_proposal": {
+    "schema": 2,
+    "operations": {
+      "checkpoint_cas16_warm": {
+        "profile": "public-linux-x64-4cpu-prepared-ext4-v2",
+        "max_wall_ns": 500000000
+      },
+      "checkpoint_cas16_process": {
+        "profile": "public-linux-x64-4cpu-prepared-ext4-v2",
+        "max_wall_ns": 1000000000
+      }
+    }
+  },
+  "initial_optional_features": "Ordinary rows after source review establishes no extra optional producers. Mandatory checkpoint state remains core.",
+  "future_optional_configurations": "Shared canonical cases with deduplication: core, each applicable singleton, and combined enabled set when at least two features apply, with real producer activity. Same proposed operation ceiling in all modes (zero extra headroom); any additional allowance requires an explicit subsequent design decision. Inapplicable features remain absent.",
+  "scale_axes": {
+    "collection_members": [
+      16,
+      64,
+      256
+    ],
+    "retained_history": [
+      256,
+      4096
+    ],
+    "owners": [
+      1,
+      2,
+      8,
+      32
+    ],
+    "children_per_owner": [
+      1,
+      4,
+      16
+    ],
+    "material_bytes": [
+      67108864,
+      1073741824,
+      17179869184
+    ],
+    "fixture_variants": [
+      "few large / many small objects",
+      "shared / distinct closure",
+      "incompressible / compressible",
+      "already held / acquire and retain",
+      "success / lost reply / interrupted known progress / unknown effects"
+    ],
+    "note": "Finite workload points, not accepted-extent caps. Change axes separately; do not execute the Cartesian product. Existing anchors and newly proposed scales are distinguished in the report."
+  },
+  "large_release_targets": [
+    {
+      "operation": "backup_16g",
+      "seconds": 1500
+    },
+    {
+      "operation": "drill_and_dispose_16g",
+      "seconds": 1800
+    },
+    {
+      "operation": "recover_from_independent_kit_16g",
+      "seconds": 2100
+    },
+    {
+      "operation": "relocate_stateful_app_16g",
+      "seconds": 3600
+    }
+  ],
+  "large_release_target_status": "Proposed fixed prerelease targets for D=16 GiB, C=256 MiB, same bounded K. Require a separate capacity-qualified native environment; no current CI/profile or production acceptance claim.",
+  "work_reasonableness_model": {
+    "assumed_effective_physical_mib_per_second": 64,
+    "backup_reference_traffic": "5D+3C",
+    "backup_1g_mib": 5888,
+    "backup_1g_seconds_at_design_rate": 92,
+    "drill_reference_traffic": "6D+5C",
+    "drill_1g_mib": 7424,
+    "drill_1g_seconds_at_design_rate": 116,
+    "backup_16g_seconds_at_design_rate": 1292,
+    "drill_16g_seconds_at_design_rate": 1556,
+    "status": "Illustrative complete-path accounting, not measured throughput, a required algorithm, resource admission calibration, hidden byte cap or runtime budget formula."
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Fishhat purpose and current qualification boundary",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/README.md"
+    },
+    {
+      "id": "S2",
+      "title": "Maintained engineering and performance policy",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/AGENTS.md"
+    },
+    {
+      "id": "S3",
+      "title": "Fishhat #451: contractual CI adoption",
+      "url": "https://github.com/nashspence/fishhat/issues/451"
+    },
+    {
+      "id": "S4",
+      "title": "Action completion, capture, backup, drill and cleanup semantics",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/packages/fishhat-contracts/src/fishhat_contracts/contracts/actions.schema.json"
+    },
+    {
+      "id": "S5",
+      "title": "Record and observation delivery contracts",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/packages/fishhat-contracts/src/fishhat_contracts/contracts/observation.schema.json"
+    },
+    {
+      "id": "S6",
+      "title": "Small synthetic app shape and required-on-change checkpoint policy",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/tests/fixtures/demo-app/app.yaml"
+    },
+    {
+      "id": "S7",
+      "title": "CheckpointStore implementation and authority exclusions",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/fishhat/owner-support/src/fishhat_owner/checkpoint_store.py"
+    },
+    {
+      "id": "S8",
+      "title": "Full reference workflow work and growth tests",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/tests/test_workflow_journal_growth.py"
+    },
+    {
+      "id": "S9",
+      "title": "Shared timing, authority, configuration and verdict contract",
+      "url": "https://github.com/nashspence/all/blob/dad330df42c49a4096f2ac0f3d0fa4a33ff3084c/docs/performance.md"
+    },
+    {
+      "id": "S10",
+      "title": "Prepared ext4 v2 resource, capacity and trusted CI recipe",
+      "url": "https://github.com/nashspence/all/blob/dad330df42c49a4096f2ac0f3d0fa4a33ff3084c/docs/prepared-storage.md"
+    },
+    {
+      "id": "S11",
+      "title": "Current approval implementation",
+      "url": "https://github.com/nashspence/all/blob/dad330df42c49a4096f2ac0f3d0fa4a33ff3084c/all_policy/performance/approval.py"
+    },
+    {
+      "id": "S12",
+      "title": "Shared runner and selected-profile lookup",
+      "url": "https://github.com/nashspence/all/blob/dad330df42c49a4096f2ac0f3d0fa4a33ff3084c/all_policy/performance/runner.py"
+    },
+    {
+      "id": "S13",
+      "title": "Historical prepared enrollment, including consumer misses",
+      "url": "https://github.com/nashspence/all/blob/dad330df42c49a4096f2ac0f3d0fa4a33ff3084c/docs/storage-profile-enrollment.md"
+    },
+    {
+      "id": "S14",
+      "title": "Existing guarded 16-publication experiment recipe",
+      "url": "https://github.com/nashspence/all/blob/5086428a29871eeb267ea7225537aa0225930bac/experiments/66/consumer_cases.py"
+    },
+    {
+      "id": "S15",
+      "title": "SSH protocol: sequential exchanges on one channel",
+      "url": "https://github.com/nashspence/fishhat/issues/5"
+    },
+    {
+      "id": "S16",
+      "title": "First complete native host slice",
+      "url": "https://github.com/nashspence/fishhat/issues/247"
+    },
+    {
+      "id": "S17",
+      "title": "First complete stateful application slice",
+      "url": "https://github.com/nashspence/fishhat/issues/258"
+    },
+    {
+      "id": "S18",
+      "title": "Restore drill and production restoration",
+      "url": "https://github.com/nashspence/fishhat/issues/249"
+    },
+    {
+      "id": "S19",
+      "title": "Fresh-machine total-loss recovery",
+      "url": "https://github.com/nashspence/fishhat/issues/257"
+    },
+    {
+      "id": "S20",
+      "title": "Composed cross-owner recovery",
+      "url": "https://github.com/nashspence/fishhat/issues/260"
+    },
+    {
+      "id": "S21",
+      "title": "Actual current core suspension status",
+      "url": "https://github.com/nashspence/all/actions/runs/46814164662/job/143231488326"
+    },
+    {
+      "id": "S22",
+      "title": "Latest retained prepared refresh at research snapshot",
+      "url": "https://github.com/nashspence/all/actions/runs/46497965985"
+    },
+    {
+      "id": "S23",
+      "title": "Shared operation ID and authority parser",
+      "url": "https://github.com/nashspence/all/blob/dad330df42c49a4096f2ac0f3d0fa4a33ff3084c/all_policy/performance/contracts.py"
+    },
+    {
+      "id": "S24",
+      "title": "Current Fishhat CI entrypoints",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/.github/workflows/ci.yml"
+    },
+    {
+      "id": "S25",
+      "title": "Release policy: production remains unqualified",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/release.toml"
+    },
+    {
+      "id": "S26",
+      "title": "Installed owner runtime pin",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/scripts/bundle_install.py"
+    },
+    {
+      "id": "S27",
+      "title": "Framed record delivery and chunk construction",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/packages/fishhat-contracts/src/fishhat_contracts/record_delivery.py"
+    },
+    {
+      "id": "S28",
+      "title": "Resource cleanup records and exact frontier",
+      "url": "https://github.com/nashspence/fishhat/blob/544c52dde66e79d4c9dabfebc2f76bb2390a49f9/packages/fishhat-contracts/src/fishhat_contracts/contracts/resource-records.schema.json"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "owning_issue": "https://github.com/nashspence/fishhat/issues/457",
+  "publication_repository": "nashspence/proffer",
+  "branch": "handoff/fishhat-451-approved-performance-20261202",
+  "publication_base": "2ce5e15c3191fcdc2be70213c0170f57c852a883",
+  "fishhat_source": "544c52dde66e79d4c9dabfebc2f76bb2390a49f9",
+  "shared_source": "dad330df42c49a4096f2ac0f3d0fa4a33ff3084c",
+  "approval_scope": {
+    "recorded_in": "https://github.com/nashspence/fishhat/issues/457",
+    "date": "2026-12-02",
+    "requester": "Fishhat maintainer, through the originating user instruction",
+    "exact_instruction": "I approve these numbers as an initial starting point.",
+    "scope": "The unchanged numerical starting points in the reviewed proposal. Workload descriptions identify their intended cases; exact native fixtures, configurations, provider profiles, bindings and passing evidence still require independent review and establishment.",
+    "not_established": [
+      "active CI authority",
+      "native production qualification",
+      "a matching candidate performance pass",
+      "blanket implementation resumption",
+      "a measured throughput guarantee for the explanatory 64 MiB/s rate",
+      "production total-extent caps"
+    ],
+    "reapproval": "No further numerical approval is required for these unchanged values. A proposed change to a value, workload or completion promise needs a concrete separately reviewed decision."
+  },
+  "artifacts": [
+    {
+      "path": "evidence/current-issue-audit.zip",
+      "bytes": 493870,
+      "sha256": "4043a86eeb7bb9c71209f9d7c27a05694b52cd92b7c8762e94f0023b36b75699"
+    },
+    {
+      "path": "evidence/original-proposal.pdf",
+      "bytes": 83419,
+      "sha256": "d27e92525a26210eb639d3d43c30324ef0d69f9fe811046be27ebf5a196e76e3"
+    },
+    {
+      "path": "evidence/original-proposed-workloads.json",
+      "bytes": 23628,
+      "sha256": "08cdc0cbf38869930dd447bb0876495e6decd5cc149d3fe019be7453e0cb61a1"
+    },
+    {
+      "path": "evidence/original-research-evidence.zip",
+      "bytes": 1097594,
+      "sha256": "14ad5e7e59544b2d1411cf003a1a5c03b622c2b446c6f2d2886ad4708b5dd910"
+    },
+    {
+      "path": "evidence/pause-authorization-audit.md",
+      "bytes": 15079,
+      "sha256": "cbfec3696305c0f8af1d153e30d251f983d3bcb9e2d7bfc691e7182cde7ec6b0"
+    },
+    {
+      "path": "evidence/proffer-handoff-review.md",
+      "bytes": 13250,
+      "sha256": "d7993b460a6b418cd775d5c57b1d5b52a13126eed81b361bedf5a597fed394d3"
+    }
+  ],
+  "issue_snapshot": {
+    "open_issues": 170,
+    "comments": 341,
+    "native_dependency_edges": 319,
+    "advisory_disposition_issues": 151,
+    "precedes_owning_issue_creation": true
+  },
+  "product_source_modified": false,
+  "native_performance_acceptance": false
+}
