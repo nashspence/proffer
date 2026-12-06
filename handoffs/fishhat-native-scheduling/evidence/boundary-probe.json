@@ -1,0 +1,655 @@
+{
+  "kind": "inert-orchestration-confidence",
+  "native_execution": false,
+  "native_qualification": false,
+  "original_sha256": "e408d984e3663e557fcf9c71b8220c6922076849eb22d870b4cfd31590cf84ec",
+  "patched_sha256": "81a1813b0b9ef5859550fe7b77c2c9f820df4c8c228cae442c64201d875c8207",
+  "extracted_ast_sha256": {
+    "original": {
+      "captured_guest_checks": "322d02a7ec080593f214c2a898096697232dcda7f971e79163487a1b24a4db75",
+      "qualify_checkpoint_experiments": "9cdc87189f152e0d7912a4be98d0f020832af57cb10f842fc3958a99b8af2358",
+      "boot_guest": "cb53a714183e31f6ecd68629288fd67d238fa081d2b910409636b60ff17ae14a",
+      "verify_restored_boot_cleanup": "036bfc48b1b52123a75073c8e4ab0ee639281ab65a58d1d0e16aeb89ebf8b8eb",
+      "mark_checkpoint_resources_destroyed": "a3adc3ca8bfdb2e52b80bf0a014cbbb95415d5fa58fea4830d67f6c5771f857e",
+      "verify_guest_cleanup": "f07e5102625f1f406bfca77c7a6076bbeb1d76086cc6bbb1126b056486a321a6",
+      "main": "93afa5d66e3e40df65cdc477791e3c6372a565111899dca413ebd0113e77bc35"
+    },
+    "patched": {
+      "captured_guest_checks": "322d02a7ec080593f214c2a898096697232dcda7f971e79163487a1b24a4db75",
+      "qualify_checkpoint_experiments": "9cdc87189f152e0d7912a4be98d0f020832af57cb10f842fc3958a99b8af2358",
+      "boot_guest": "a825cb462b95815c7db07759c4ebde3ebe37d4f1cc982103759f9f233747576f",
+      "verify_restored_boot_cleanup": "036bfc48b1b52123a75073c8e4ab0ee639281ab65a58d1d0e16aeb89ebf8b8eb",
+      "mark_checkpoint_resources_destroyed": "a3adc3ca8bfdb2e52b80bf0a014cbbb95415d5fa58fea4830d67f6c5771f857e",
+      "verify_guest_cleanup": "2a4e0d2dbb607c3d3b952b58cf1221628c1390951f34dcf41dede8fb2781d527",
+      "main": "5610a51e34e2bccafb1b680fbc6373cbf435045b9a27112b5f61f4ee09061ed7"
+    }
+  },
+  "baseline_order_unchanged": true,
+  "existing_restored_successor_order_unchanged": true,
+  "baseline_owned_operations": [
+    "controller_faults",
+    "guest_reboot_faults",
+    "guest_storage_faults",
+    "host_custody",
+    "qualify_allocation_cleanup",
+    "qualify_bootstrap",
+    "qualify_capture",
+    "qualify_checkpoint",
+    "qualify_entrypoint",
+    "qualify_exhaustion",
+    "qualify_inputs",
+    "qualify_inspection",
+    "qualify_launcher",
+    "qualify_partial_quota",
+    "qualify_process_kill",
+    "qualify_python",
+    "qualify_reboot",
+    "qualify_release_reuse",
+    "qualify_restart",
+    "qualify_restore",
+    "qualify_restored_boot",
+    "qualify_state",
+    "qualify_storage",
+    "qualify_transport_loss",
+    "qualify_wheels"
+  ],
+  "covered_owned_operations": [
+    "controller_faults",
+    "guest_reboot_faults",
+    "guest_storage_faults",
+    "host_custody",
+    "qualify_allocation_cleanup",
+    "qualify_bootstrap",
+    "qualify_capture",
+    "qualify_checkpoint",
+    "qualify_entrypoint",
+    "qualify_exhaustion",
+    "qualify_inputs",
+    "qualify_inspection",
+    "qualify_launcher",
+    "qualify_partial_quota",
+    "qualify_process_kill",
+    "qualify_python",
+    "qualify_reboot",
+    "qualify_release_reuse",
+    "qualify_restart",
+    "qualify_restore",
+    "qualify_restored_boot",
+    "qualify_state",
+    "qualify_storage",
+    "qualify_transport_loss",
+    "qualify_wheels"
+  ],
+  "repeated_setup": [
+    "qualify_reboot",
+    "qualify_storage"
+  ],
+  "profiles": {
+    "runtime": {
+      "operations": [
+        "enroll",
+        "provision",
+        "probe_controller",
+        "provision_tools",
+        "ready",
+        "refusals",
+        "qualify_inputs",
+        "qualify_python",
+        "qualify_state",
+        "qualify_wheels",
+        "qualify_bootstrap",
+        "qualify_launcher",
+        "qualify_entrypoint"
+      ],
+      "events": [
+        "action:enroll",
+        "action:provision",
+        "enter:stage:controller-probe",
+        "action:probe_controller",
+        "exit:stage:controller-probe",
+        "action:provision_tools",
+        "enter:stage:guest-inputs",
+        "enter:inputs",
+        "enter:stage:guest-session",
+        "enter:guest",
+        "enter:controller",
+        "enter:stage:guest-readiness",
+        "action:ready",
+        "exit:stage:guest-readiness",
+        "enter:stage:guest-refusals",
+        "action:refusals",
+        "exit:stage:guest-refusals",
+        "enter:stage:guest-protected-input-custody",
+        "action:qualify_inputs",
+        "exit:stage:guest-protected-input-custody",
+        "action:qualify_python",
+        "enter:stage:guest-owner-state-custody",
+        "action:qualify_state",
+        "exit:stage:guest-owner-state-custody",
+        "action:qualify_wheels",
+        "action:qualify_bootstrap",
+        "action:qualify_launcher",
+        "action:qualify_entrypoint",
+        "exit:controller",
+        "exit:guest",
+        "exit:stage:guest-session",
+        "exit:inputs",
+        "exit:stage:guest-inputs",
+        "enter:stage:guest-cleanup-observation",
+        "check:endpoint-closed",
+        "exit:stage:guest-cleanup-observation"
+      ],
+      "observation_disk": false,
+      "status": "passed"
+    },
+    "checkpoint": {
+      "operations": [
+        "enroll",
+        "provision",
+        "probe_controller",
+        "provision_tools",
+        "ready",
+        "refusals",
+        "qualify_reboot",
+        "refusals",
+        "qualify_storage",
+        "qualify_checkpoint",
+        "qualify_inspection"
+      ],
+      "events": [
+        "action:enroll",
+        "action:provision",
+        "enter:stage:controller-probe",
+        "action:probe_controller",
+        "exit:stage:controller-probe",
+        "action:provision_tools",
+        "enter:stage:guest-inputs",
+        "enter:inputs",
+        "enter:stage:guest-session",
+        "enter:guest",
+        "enter:controller",
+        "enter:stage:guest-readiness",
+        "action:ready",
+        "exit:stage:guest-readiness",
+        "enter:stage:guest-refusals",
+        "action:refusals",
+        "exit:stage:guest-refusals",
+        "enter:stage:guest-reboot",
+        "action:qualify_reboot",
+        "exit:stage:guest-reboot",
+        "enter:stage:guest-refusals-after-reboot",
+        "action:refusals",
+        "exit:stage:guest-refusals-after-reboot",
+        "enter:stage:guest-storage",
+        "action:qualify_storage",
+        "exit:stage:guest-storage",
+        "enter:observation-sink",
+        "action:qualify_checkpoint",
+        "action:qualify_inspection",
+        "exit:observation-sink",
+        "exit:controller",
+        "exit:guest",
+        "exit:stage:guest-session",
+        "exit:inputs",
+        "exit:stage:guest-inputs",
+        "enter:stage:guest-cleanup-observation",
+        "check:endpoint-closed",
+        "exit:stage:guest-cleanup-observation"
+      ],
+      "observation_disk": true,
+      "status": "passed"
+    },
+    "lifecycle": {
+      "operations": [
+        "enroll",
+        "provision",
+        "probe_controller",
+        "controller_faults",
+        "provision_tools",
+        "ready",
+        "refusals",
+        "qualify_reboot",
+        "refusals",
+        "qualify_storage",
+        "qualify_process_kill",
+        "qualify_transport_loss",
+        "qualify_exhaustion",
+        "qualify_release_reuse",
+        "qualify_allocation_cleanup",
+        "qualify_partial_quota",
+        "host_custody",
+        "qualify_capture",
+        "qualify_restore",
+        "qualify_restored_boot",
+        "qualify_restart",
+        "guest_storage_faults",
+        "guest_reboot_faults"
+      ],
+      "events": [
+        "action:enroll",
+        "action:provision",
+        "enter:stage:controller-probe",
+        "action:probe_controller",
+        "exit:stage:controller-probe",
+        "action:controller_faults",
+        "action:provision_tools",
+        "enter:stage:guest-inputs",
+        "enter:inputs",
+        "enter:stage:guest-session",
+        "enter:guest",
+        "enter:controller",
+        "enter:stage:guest-readiness",
+        "action:ready",
+        "exit:stage:guest-readiness",
+        "enter:stage:guest-refusals",
+        "action:refusals",
+        "exit:stage:guest-refusals",
+        "enter:stage:guest-reboot",
+        "action:qualify_reboot",
+        "exit:stage:guest-reboot",
+        "enter:stage:guest-refusals-after-reboot",
+        "action:refusals",
+        "exit:stage:guest-refusals-after-reboot",
+        "enter:stage:guest-storage",
+        "action:qualify_storage",
+        "exit:stage:guest-storage",
+        "enter:stage:guest-process-kill",
+        "action:qualify_process_kill",
+        "exit:stage:guest-process-kill",
+        "enter:stage:guest-transport-loss",
+        "action:qualify_transport_loss",
+        "exit:stage:guest-transport-loss",
+        "enter:stage:guest-exhaustion",
+        "action:qualify_exhaustion",
+        "exit:stage:guest-exhaustion",
+        "enter:stage:guest-allocation-release-reuse",
+        "action:qualify_release_reuse",
+        "exit:stage:guest-allocation-release-reuse",
+        "enter:stage:guest-allocation-cleanup",
+        "action:qualify_allocation_cleanup",
+        "exit:stage:guest-allocation-cleanup",
+        "enter:stage:guest-partial-quota",
+        "action:qualify_partial_quota",
+        "exit:stage:guest-partial-quota",
+        "enter:stage:snapshot-source-custody",
+        "action:host_custody",
+        "exit:stage:snapshot-source-custody",
+        "exit:controller",
+        "enter:stage:guest-cold-snapshot-capture",
+        "action:qualify_capture",
+        "enter:capture",
+        "action:qualify_restore",
+        "action:qualify_restored_boot",
+        "exit:capture",
+        "exit:stage:guest-cold-snapshot-capture",
+        "enter:stage:guest-retained-input-cold-restart",
+        "action:qualify_restart",
+        "exit:stage:guest-retained-input-cold-restart",
+        "exit:guest",
+        "exit:stage:guest-session",
+        "exit:inputs",
+        "exit:stage:guest-inputs",
+        "enter:stage:guest-cleanup-observation",
+        "check:endpoint-closed",
+        "check:endpoint-closed",
+        "exit:stage:guest-cleanup-observation",
+        "action:guest_storage_faults",
+        "action:guest_reboot_faults"
+      ],
+      "observation_disk": false,
+      "status": "passed"
+    },
+    "restored-successor": {
+      "operations": [
+        "enroll",
+        "provision",
+        "probe_controller",
+        "controller_faults",
+        "provision_tools",
+        "qualify_source_successor"
+      ],
+      "events": [
+        "action:enroll",
+        "action:provision",
+        "enter:stage:controller-probe",
+        "action:probe_controller",
+        "exit:stage:controller-probe",
+        "action:controller_faults",
+        "action:provision_tools",
+        "enter:stage:guest-source-successor-timeline",
+        "action:qualify_source_successor",
+        "exit:stage:guest-source-successor-timeline"
+      ],
+      "observation_disk": false,
+      "status": "passed"
+    }
+  },
+  "failed_actions": [
+    {
+      "profile": "runtime",
+      "operation": "provision",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "probe_controller",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "provision_tools",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "ready",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "refusals",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_inputs",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_python",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_state",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_wheels",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_bootstrap",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_launcher",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "runtime",
+      "operation": "qualify_entrypoint",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "provision",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "probe_controller",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "provision_tools",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "ready",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "refusals",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "qualify_reboot",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "qualify_storage",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "qualify_checkpoint",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "checkpoint",
+      "operation": "qualify_inspection",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "provision",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "probe_controller",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "controller_faults",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "provision_tools",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "ready",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "refusals",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_reboot",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_storage",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_process_kill",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_transport_loss",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_exhaustion",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_release_reuse",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_allocation_cleanup",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_partial_quota",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "host_custody",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_capture",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_restore",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_restored_boot",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "qualify_restart",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "guest_storage_faults",
+      "status": "rejected",
+      "open_scopes": []
+    },
+    {
+      "profile": "lifecycle",
+      "operation": "guest_reboot_faults",
+      "status": "rejected",
+      "open_scopes": []
+    }
+  ],
+  "missing_cleanup": [
+    {
+      "profile": "runtime",
+      "missing": "base",
+      "status": "rejected"
+    },
+    {
+      "profile": "runtime",
+      "missing": "process",
+      "status": "rejected"
+    },
+    {
+      "profile": "runtime",
+      "missing": "directory",
+      "status": "rejected"
+    },
+    {
+      "profile": "runtime",
+      "missing": "endpoint",
+      "status": "rejected"
+    },
+    {
+      "profile": "checkpoint",
+      "missing": "base",
+      "status": "rejected"
+    },
+    {
+      "profile": "checkpoint",
+      "missing": "process",
+      "status": "rejected"
+    },
+    {
+      "profile": "checkpoint",
+      "missing": "directory",
+      "status": "rejected"
+    },
+    {
+      "profile": "checkpoint",
+      "missing": "endpoint",
+      "status": "rejected"
+    },
+    {
+      "profile": "checkpoint",
+      "missing": "observation",
+      "status": "rejected"
+    },
+    {
+      "profile": "lifecycle",
+      "missing": "base",
+      "status": "rejected"
+    },
+    {
+      "profile": "lifecycle",
+      "missing": "process",
+      "status": "rejected"
+    },
+    {
+      "profile": "lifecycle",
+      "missing": "directory",
+      "status": "rejected"
+    },
+    {
+      "profile": "lifecycle",
+      "missing": "endpoint",
+      "status": "rejected"
+    }
+  ],
+  "elapsed_seconds": 1.7398461430000225,
+  "limitations": [
+    "Native operations are inert doubles; real setup, cleanup, native semantics and performance are unqualified.",
+    "The inspection composite is one unchanged helper, not separately replayed journal cases.",
+    "Controller, storage and reboot fault helpers remain atomic unchanged calls, not simulated internal faults.",
+    "Legacy baseline remains diagnostic in this reference patch; production acceptance needs a hard-cut profile inventory."
+  ]
+}

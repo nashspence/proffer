@@ -1,0 +1,181 @@
+{
+  "format": "native-scheduling-confidence/v1",
+  "passed": true,
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64"
+  },
+  "fishhat_base": "3676b1f76f1c809f87840a1a6b593e6d92c3f765",
+  "base_clean": true,
+  "patched_worktree_diff_sha256": "62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f",
+  "source_hashes_before": {
+    "boundary_probe.py": "01972bc53f79d4d31c21603b1d8dbbb0e09c7409814722de46f19073cfe42608",
+    "campaign.py": "a66a4235b33f87c656963d0653f7077cb556d2e40ce2b5b77510fea0ff89a840",
+    "campaign_work.py": "6bfc970f66ee09dcb61b883d17a1d407ba9856ff90ca6c4bc2095029a5a4686d",
+    "experiments.py": "7943fd30fd6536e31f7f848845a3f99972fe01b831626583304e6e7156879a17",
+    "run_confidence.py": "72a1bd6f8567ae8e06a857e9af16efca566490b4a41e7933b8c3ea5f658dbcb9",
+    "test_boundary_probe.py": "8c331f654e6ccc5e149a0bf065d0e9a7ecaa281621834c8ecbc35c8999a56824",
+    "test_campaign.py": "a7a8e85a5d60bc48a3b8426cd2a0ea7e3e67bacf43ed0797995261f15e35bff5",
+    "test_campaign_adversarial.py": "57b1b00ce1efe09ab9484a9d630c50cbc10bd0bd9c96a66d71a33dacb48e6f0f",
+    "test_experiments.py": "ff7255b1ad44377ad9b4a39488dba849a643826afc59f4b67300abd413e0b956",
+    "test_workflow_probe.py": "9849610186ad1f88f20ee9c2f64c1ed8b666c27d83f2a94796a5ec8d0770d868",
+    "workflow_probe.py": "7eb88a239d6d3db05bbc0d57b67ec34413d8a8f49c8581fdd7213dd3fd357271",
+    "patches/protect-selected-candidate.patch": "815cd40057766cd67be0ab44eaf6eb3fccdad60671418c92acd1dbc56b71936b",
+    "patches/stage-a-accounting.patch": "29094d98fd986a40fd9963d929a0d94d573d55e09cbb857d461a62cff77d0ca1",
+    "patches/stage-a-fixtures.patch": "26004c1b118483b1140d3ace500b014ac623689c93834e3103620e7d893171cf",
+    "patches/stage-a-policy-tests.patch": "c68608af3b0eb561057bafbb52a70742b0b0d64c8b03eb8f5a9b8e09ffb0532f",
+    "patches/stage-a-workflow.patch": "28f6acfeec91cca3b6a91081a95e0f1e5df9c68b9e40944b080c9de5dc78aaff"
+  },
+  "source_hashes_after": {
+    "boundary_probe.py": "01972bc53f79d4d31c21603b1d8dbbb0e09c7409814722de46f19073cfe42608",
+    "campaign.py": "a66a4235b33f87c656963d0653f7077cb556d2e40ce2b5b77510fea0ff89a840",
+    "campaign_work.py": "6bfc970f66ee09dcb61b883d17a1d407ba9856ff90ca6c4bc2095029a5a4686d",
+    "experiments.py": "7943fd30fd6536e31f7f848845a3f99972fe01b831626583304e6e7156879a17",
+    "run_confidence.py": "72a1bd6f8567ae8e06a857e9af16efca566490b4a41e7933b8c3ea5f658dbcb9",
+    "test_boundary_probe.py": "8c331f654e6ccc5e149a0bf065d0e9a7ecaa281621834c8ecbc35c8999a56824",
+    "test_campaign.py": "a7a8e85a5d60bc48a3b8426cd2a0ea7e3e67bacf43ed0797995261f15e35bff5",
+    "test_campaign_adversarial.py": "57b1b00ce1efe09ab9484a9d630c50cbc10bd0bd9c96a66d71a33dacb48e6f0f",
+    "test_experiments.py": "ff7255b1ad44377ad9b4a39488dba849a643826afc59f4b67300abd413e0b956",
+    "test_workflow_probe.py": "9849610186ad1f88f20ee9c2f64c1ed8b666c27d83f2a94796a5ec8d0770d868",
+    "workflow_probe.py": "7eb88a239d6d3db05bbc0d57b67ec34413d8a8f49c8581fdd7213dd3fd357271",
+    "patches/protect-selected-candidate.patch": "815cd40057766cd67be0ab44eaf6eb3fccdad60671418c92acd1dbc56b71936b",
+    "patches/stage-a-accounting.patch": "29094d98fd986a40fd9963d929a0d94d573d55e09cbb857d461a62cff77d0ca1",
+    "patches/stage-a-fixtures.patch": "26004c1b118483b1140d3ace500b014ac623689c93834e3103620e7d893171cf",
+    "patches/stage-a-policy-tests.patch": "c68608af3b0eb561057bafbb52a70742b0b0d64c8b03eb8f5a9b8e09ffb0532f",
+    "patches/stage-a-workflow.patch": "28f6acfeec91cca3b6a91081a95e0f1e5df9c68b9e40944b080c9de5dc78aaff"
+  },
+  "source_unchanged": true,
+  "compiled": [
+    "boundary_probe.py",
+    "campaign.py",
+    "campaign_work.py",
+    "experiments.py",
+    "run_confidence.py",
+    "test_boundary_probe.py",
+    "test_campaign.py",
+    "test_campaign_adversarial.py",
+    "test_experiments.py",
+    "test_workflow_probe.py",
+    "workflow_probe.py"
+  ],
+  "commands": [
+    {
+      "name": "reference controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling",
+      "returncode": 0,
+      "elapsed_seconds": 2.4353637619999517,
+      "stdout": "",
+      "stderr": "test_complete_routing_failure_and_cleanup_controls (test_boundary_probe.BoundaryProbeTests.test_complete_routing_failure_and_cleanup_controls) ... ok\ntest_inspection_without_real_checkpoint_is_detected (test_boundary_probe.BoundaryProbeTests.test_inspection_without_real_checkpoint_is_detected) ... ok\ntest_missing_runtime_operation_is_detected (test_boundary_probe.BoundaryProbeTests.test_missing_runtime_operation_is_detected) ... ok\ntest_recovery_phase_cannot_leave_capture_lifetime (test_boundary_probe.BoundaryProbeTests.test_recovery_phase_cannot_leave_capture_lifetime) ... ok\ntest_shared_fixture_state_cannot_masquerade_as_runtime_cleanup (test_boundary_probe.BoundaryProbeTests.test_shared_fixture_state_cannot_masquerade_as_runtime_cleanup) ... ok\ntest_unknown_profile_and_misrouted_fault_refused_before_guest (test_boundary_probe.BoundaryProbeTests.test_unknown_profile_and_misrouted_fault_refused_before_guest) ... ok\ntest_complete_stage_a_requires_every_suite_and_original (test_campaign.CampaignControls.test_complete_stage_a_requires_every_suite_and_original) ... ok\ntest_header_key_order_is_irrelevant (test_campaign.CampaignControls.test_header_key_order_is_irrelevant) ... ok\ntest_history_receipt_changes_with_old_failed_original (test_campaign.CampaignControls.test_history_receipt_changes_with_old_failed_original) ... ok\ntest_latest_failure_cannot_fall_back_to_old_green (test_campaign.CampaignControls.test_latest_failure_cannot_fall_back_to_old_green) ... ok\ntest_missing_original_preserves_unresolved_started_lifetime (test_campaign.CampaignControls.test_missing_original_preserves_unresolved_started_lifetime) ... ok\ntest_missing_semantic_case_rejected_even_with_complete_header (test_campaign.CampaignControls.test_missing_semantic_case_rejected_even_with_complete_header) ... ok\ntest_native_job_failure_is_not_rescued_by_passed_payload (test_campaign.CampaignControls.test_native_job_failure_is_not_rescued_by_passed_payload) ... ok\ntest_no_runtime_count_cap (test_campaign.CampaignControls.test_no_runtime_count_cap) ... ok\ntest_old_uncertain_cleanup_blocks_new_guest_pass (test_campaign.CampaignControls.test_old_uncertain_cleanup_blocks_new_guest_pass) ... ok\ntest_reader_exceptions_fail_closed (test_campaign.CampaignControls.test_reader_exceptions_fail_closed) ... ok\ntest_running_or_queued_jobs_do_not_trigger_duplicate_dispatch (test_campaign.CampaignControls.test_running_or_queued_jobs_do_not_trigger_duplicate_dispatch) ... ok\ntest_skipped_before_execution_can_be_scheduled_without_fake_cleanup (test_campaign.CampaignControls.test_skipped_before_execution_can_be_scheduled_without_fake_cleanup) ... ok\ntest_stage_a_cannot_accept_that_mixed_attempt_selection (test_campaign.CampaignControls.test_stage_a_cannot_accept_that_mixed_attempt_selection) ... ok\ntest_stage_b_preserves_old_failure_and_uses_whole_successor (test_campaign.CampaignControls.test_stage_b_preserves_old_failure_and_uses_whole_successor) ... ok\ntest_targeted_diagnostic_is_not_complete (test_campaign.CampaignControls.test_targeted_diagnostic_is_not_complete) ... ok\ntest_artifact_id_aliases_rejected_even_with_different_scope_metadata (test_campaign_adversarial.CampaignAdversarialTests.test_artifact_id_aliases_rejected_even_with_different_scope_metadata) ... ok\ntest_boolean_one_cannot_impersonate_attempt_or_candidate_attempt (test_campaign_adversarial.CampaignAdversarialTests.test_boolean_one_cannot_impersonate_attempt_or_candidate_attempt) ... ok\ntest_changing_control_history_during_reader_execution_rejects_receipt (test_campaign_adversarial.CampaignAdversarialTests.test_changing_control_history_during_reader_execution_rejects_receipt) ... ok\ntest_complete_original_bytes_are_verified_before_reader (test_campaign_adversarial.CampaignAdversarialTests.test_complete_original_bytes_are_verified_before_reader) ... ok\ntest_complete_scope_inventory_cannot_be_reduced_reordered_or_extended (test_campaign_adversarial.CampaignAdversarialTests.test_complete_scope_inventory_cannot_be_reduced_reordered_or_extended) ... ok\ntest_control_plane_candidate_and_source_must_match_plan_exactly (test_campaign_adversarial.CampaignAdversarialTests.test_control_plane_candidate_and_source_must_match_plan_exactly) ... ok\ntest_duplicate_foreign_future_and_pre_candidate_intents_are_rejected (test_campaign_adversarial.CampaignAdversarialTests.test_duplicate_foreign_future_and_pre_candidate_intents_are_rejected) ... ok\ntest_duplicate_json_keys_and_nonfinite_values_rejected_with_matching_digest (test_campaign_adversarial.CampaignAdversarialTests.test_duplicate_json_keys_and_nonfinite_values_rejected_with_matching_digest) ... ok\ntest_each_job_needs_independent_scheduling_intent (test_campaign_adversarial.CampaignAdversarialTests.test_each_job_needs_independent_scheduling_intent) ... ok\ntest_header_object_order_does_not_replace_identity (test_campaign_adversarial.CampaignAdversarialTests.test_header_object_order_does_not_replace_identity) ... ok\ntest_history_fingerprint_binds_retained_failed_original (test_campaign_adversarial.CampaignAdversarialTests.test_history_fingerprint_binds_retained_failed_original) ... ok\ntest_in_progress_job_is_not_evidence_of_finished_cleanup (test_campaign_adversarial.CampaignAdversarialTests.test_in_progress_job_is_not_evidence_of_finished_cleanup) ... ok\ntest_independent_reader_must_return_typed_verdict (test_campaign_adversarial.CampaignAdversarialTests.test_independent_reader_must_return_typed_verdict) ... ok\ntest_intent_change_alone_invalidates_generation_while_reading (test_campaign_adversarial.CampaignAdversarialTests.test_intent_change_alone_invalidates_generation_while_reading) ... ok\ntest_invalid_old_original_is_not_hidden_by_passing_replacement (test_campaign_adversarial.CampaignAdversarialTests.test_invalid_old_original_is_not_hidden_by_passing_replacement) ... ok\ntest_job_ids_and_per_suite_attempts_are_unique (test_campaign_adversarial.CampaignAdversarialTests.test_job_ids_and_per_suite_attempts_are_unique) ... ok\ntest_latest_failure_never_rolls_back_to_old_pass (test_campaign_adversarial.CampaignAdversarialTests.test_latest_failure_never_rolls_back_to_old_pass) ... ok\ntest_missing_and_foreign_readers_fail_closed (test_campaign_adversarial.CampaignAdversarialTests.test_missing_and_foreign_readers_fail_closed) ... ok\ntest_missing_historical_original_is_not_erased_by_later_pass (test_campaign_adversarial.CampaignAdversarialTests.test_missing_historical_original_is_not_erased_by_later_pass) ... ok\ntest_missing_required_suite_stays_partial (test_campaign_adversarial.CampaignAdversarialTests.test_missing_required_suite_stays_partial) ... ok\ntest_new_candidate_attempt_cannot_consume_older_fixture (test_campaign_adversarial.CampaignAdversarialTests.test_new_candidate_attempt_cannot_consume_older_fixture) ... ok\ntest_new_retry_intent_blocks_old_green_before_api_job_rows_exist (test_campaign_adversarial.CampaignAdversarialTests.test_new_retry_intent_blocks_old_green_before_api_job_rows_exist) ... ok\ntest_old_unmaterialized_intent_cannot_disappear_behind_later_pass (test_campaign_adversarial.CampaignAdversarialTests.test_old_unmaterialized_intent_cannot_disappear_behind_later_pass) ... ok\ntest_plan_scope_alias_and_boolean_numeric_identity_rejected (test_campaign_adversarial.CampaignAdversarialTests.test_plan_scope_alias_and_boolean_numeric_identity_rejected) ... ok\ntest_producer_headers_cannot_change_pinned_identities (test_campaign_adversarial.CampaignAdversarialTests.test_producer_headers_cannot_change_pinned_identities) ... ok\ntest_reader_exception_is_never_reclassified_as_success (test_campaign_adversarial.CampaignAdversarialTests.test_reader_exception_is_never_reclassified_as_success) ... ok\ntest_same_attempt_new_artifact_is_detected_as_history_change (test_campaign_adversarial.CampaignAdversarialTests.test_same_attempt_new_artifact_is_detected_as_history_change) ... ok\ntest_semantics_and_process_success_are_separate_requirements (test_campaign_adversarial.CampaignAdversarialTests.test_semantics_and_process_success_are_separate_requirements) ... ok\ntest_stage_a_complete_control (test_campaign_adversarial.CampaignAdversarialTests.test_stage_a_complete_control) ... ok\ntest_stage_a_rejects_mixed_native_attempts (test_campaign_adversarial.CampaignAdversarialTests.test_stage_a_rejects_mixed_native_attempts) ... ok\ntest_started_missing_latest_original_blocks_aggregate_and_own_retry (test_campaign_adversarial.CampaignAdversarialTests.test_started_missing_latest_original_blocks_aggregate_and_own_retry) ... ok\ntest_uncertain_historical_cleanup_survives_successful_retry (test_campaign_adversarial.CampaignAdversarialTests.test_uncertain_historical_cleanup_survives_successful_retry) ... ok\ntest_unique_fixture_lifetime_required (test_campaign_adversarial.CampaignAdversarialTests.test_unique_fixture_lifetime_required) ... ok\ntest_unknown_suite_or_future_job_rejected (test_campaign_adversarial.CampaignAdversarialTests.test_unknown_suite_or_future_job_rejected) ... ok\ntest_unstarted_skip_can_retry_without_inventing_a_cleanup_observation (test_campaign_adversarial.CampaignAdversarialTests.test_unstarted_skip_can_retry_without_inventing_a_cleanup_observation) ... ok\ntest_whole_fixture_retry_retains_failed_original_and_uses_every_reader (test_campaign_adversarial.CampaignAdversarialTests.test_whole_fixture_retry_retains_failed_original_and_uses_every_reader) ... ok\ntest_disabling_active_cancellation_does_not_preserve_default_pending (test_experiments.ArrivalTests.test_disabling_active_cancellation_does_not_preserve_default_pending) ... ok\ntest_finish_at_arrival_precedes_new_start (test_experiments.ArrivalTests.test_finish_at_arrival_precedes_new_start) ... ok\ntest_finite_fifo_completes_every_admitted_candidate_at_increased_latency (test_experiments.ArrivalTests.test_finite_fifo_completes_every_admitted_candidate_at_increased_latency) ... ok\ntest_newer_ref_can_prevent_every_earlier_completion (test_experiments.ArrivalTests.test_newer_ref_can_prevent_every_earlier_completion) ... ok\ntest_unordered_duplicate_invalid_arrivals_rejected (test_experiments.ArrivalTests.test_unordered_duplicate_invalid_arrivals_rejected) ... ok\ntest_continuous_lifetime_has_one_dispatch_with_contiguous_phases (test_experiments.ScheduleTests.test_continuous_lifetime_has_one_dispatch_with_contiguous_phases) ... ok\ntest_exhaustive_small_schedules_conserve_work_and_do_not_overlap_slots (test_experiments.ScheduleTests.test_exhaustive_small_schedules_conserve_work_and_do_not_overlap_slots) ... ok\ntest_fixed_slots_counts_scale_with_complete_attempt_extent (test_experiments.ScheduleTests.test_fixed_slots_counts_scale_with_complete_attempt_extent) ... ok\ntest_invalid_extent_and_duplicate_dispatch_rejected (test_experiments.ScheduleTests.test_invalid_extent_and_duplicate_dispatch_rejected) ... ok\ntest_known_serial_and_parallel_costs (test_experiments.ScheduleTests.test_known_serial_and_parallel_costs) ... ok\ntest_overhead_can_make_split_slower (test_experiments.ScheduleTests.test_overhead_can_make_split_slower) ... ok\ntest_scope_partition_is_unchanged (test_experiments.ScheduleTests.test_scope_partition_is_unchanged) ... ok\ntest_whole_fixture_retry_saves_work_but_not_always_time (test_experiments.ScheduleTests.test_whole_fixture_retry_saves_work_but_not_always_time) ... ok\ntest_branch_key_would_cancel_selected_candidate (test_workflow_probe.WorkflowControls.test_branch_key_would_cancel_selected_candidate) ... ok\ntest_failed_original_overwrite_and_false_green_rejected (test_workflow_probe.WorkflowControls.test_failed_original_overwrite_and_false_green_rejected) ... ok\ntest_missing_profile_and_fail_fast_rejected (test_workflow_probe.WorkflowControls.test_missing_profile_and_fail_fast_rejected) ... ok\ntest_moving_checkout_or_foreign_candidate_rejected (test_workflow_probe.WorkflowControls.test_moving_checkout_or_foreign_candidate_rejected) ... ok\ntest_real_patch_and_unsupported_expression (test_workflow_probe.WorkflowControls.test_real_patch_and_unsupported_expression) ... ok\ntest_unit_attempt_rules_and_permissions_unchanged (test_workflow_probe.WorkflowControls.test_unit_attempt_rules_and_permissions_unchanged) ... ok\n\n----------------------------------------------------------------------\nRan 76 tests in 2.318s\n\nOK\n"
+    },
+    {
+      "name": "Proffer protocol",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/proffer",
+      "returncode": 0,
+      "elapsed_seconds": 0.13390228899993417,
+      "stdout": "",
+      "stderr": "test_invalid_variants (test_contract.ContractTests.test_invalid_variants) ... ok\ntest_schema (test_contract.ContractTests.test_schema) ... ok\ntest_valid_fixtures (test_contract.ContractTests.test_valid_fixtures) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.037s\n\nOK\n"
+    },
+    {
+      "name": "reference lint",
+      "command": [
+        "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow/.venv/bin/ruff",
+        "check",
+        "--select",
+        "E4,E7,E9,F",
+        "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling",
+      "returncode": 0,
+      "elapsed_seconds": 0.017254438999998456,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "changed target lint",
+      "command": [
+        "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow/.venv/bin/ruff",
+        "check",
+        "scripts/native_linux_enrollment.py",
+        "tests/test_ci_config.py",
+        "tests/test_native_linux_enrollment.py",
+        "tests/test_native_linux_roundtrip.py"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow",
+      "returncode": 0,
+      "elapsed_seconds": 0.018149891000120988,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "changed target format",
+      "command": [
+        "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow/.venv/bin/ruff",
+        "format",
+        "--check",
+        "scripts/native_linux_enrollment.py",
+        "tests/test_ci_config.py",
+        "tests/test_native_linux_enrollment.py",
+        "tests/test_native_linux_roundtrip.py"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow",
+      "returncode": 0,
+      "elapsed_seconds": 0.010117905000015526,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "patch application",
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling/patches/protect-selected-candidate.patch",
+        "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling/patches/stage-a-accounting.patch",
+        "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling/patches/stage-a-fixtures.patch",
+        "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling/patches/stage-a-policy-tests.patch",
+        "/workspace/scratch/f250614a32bc/proffer/handoffs/fishhat-native-scheduling/patches/stage-a-workflow.patch"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/fishhat",
+      "returncode": 0,
+      "elapsed_seconds": 0.030108249000022624,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "patched whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow",
+      "returncode": 0,
+      "elapsed_seconds": 0.02646321599991097,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "full_fishhat_validation": false,
+  "native_execution": false,
+  "native_qualification": false,
+  "production_budget_qualification": false
+}

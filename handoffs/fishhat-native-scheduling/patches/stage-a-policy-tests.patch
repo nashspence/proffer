@@ -1,0 +1,169 @@
+diff --git a/tests/test_ci_config.py b/tests/test_ci_config.py
+index e90c8ee..235c446 100644
+--- a/tests/test_ci_config.py
++++ b/tests/test_ci_config.py
+@@ -92,29 +92,40 @@ class WorkflowSafety(unittest.TestCase):
+         self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+         self.assertIn("watchdog-regressions", job["needs"])
+         self.assertEqual(job["env"]["CHECK_PURPOSES"], "validation-tooling")
+-        self.assertIn("no native owner qualification", job["env"]["CHECK_SCOPE"])
+-        self.assertIn("paused TCG/QMP identities", job["env"]["CHECK_SCOPE"])
+-        self.assertIn("owned-controller fault cleanup", job["env"]["CHECK_SCOPE"])
++        self.assertEqual(job["env"]["CHECK_SCOPE"], "${{ matrix.scope }}")
++        rows = job["strategy"]["matrix"]["include"]
++        self.assertEqual([row["profile"] for row in rows], ["runtime", "checkpoint", "lifecycle"])
++        self.assertEqual(job["strategy"]["fail-fast"], "false")
++        self.assertEqual(job["strategy"]["max-parallel"], "2")
++        scopes = {row["profile"]: row["scope"] for row in rows}
++        for scope in scopes.values():
++            self.assertIn("no native owner qualification", scope)
++            self.assertIn("paused TCG/QMP identities", scope)
++            self.assertIn("authenticated guest boot/SSH identity", scope)
++        self.assertIn("owned-controller fault cleanup", scopes["lifecycle"])
+         regressions = self.workflow["jobs"]["watchdog-regressions"]["steps"]
+         self.assertIn("tests/test_native_linux_controller.py", str(regressions))
+         self.assertIn("tests/test_native_linux_images.py", str(regressions))
+-        self.assertIn("authenticated guest boot/SSH identity", job["env"]["CHECK_SCOPE"])
+         self.assertIn("tests/test_native_linux_guest.py", str(regressions))
+         self.assertIn("tests/test_native_linux_storage.py", str(regressions))
+-        self.assertIn("isolated guest filesystems/account permissions", job["env"]["CHECK_SCOPE"])
+-        self.assertIn("partial-storage setup cleanup", job["env"]["CHECK_SCOPE"])
++        for profile in ("checkpoint", "lifecycle"):
++            self.assertIn("isolated guest filesystems/account permissions", scopes[profile])
++        self.assertIn("partial-storage setup cleanup", scopes["lifecycle"])
+         self.assertIn("tests/test_native_linux_processes.py", str(regressions))
+         self.assertIn("tests/test_native_linux_transport.py", str(regressions))
+-        self.assertIn("owned guest process kill/reaping", job["env"]["CHECK_SCOPE"])
+-        self.assertIn(
+-            "protected process-subtree exclusion prerequisites", job["env"]["CHECK_SCOPE"]
+-        )
++        self.assertIn("owned guest process kill/reaping", scopes["lifecycle"])
++        self.assertIn("protected process-subtree exclusion prerequisites", scopes["checkpoint"])
+         commands = "\n".join(step.get("run", "") for step in job["steps"])
+         self.assertIn("scripts.native_linux_enrollment --github-hosted-only", commands)
++        self.assertIn("--profile ${{ matrix.profile }}", commands)
+         self.assertNotIn("secrets.", str(job))
+         artifact = next(step for step in job["steps"] if "upload-artifact@" in step.get("uses", ""))
+         self.assertEqual(
+-            artifact["with"]["path"], "artifacts/native-fixture/controller-enrollment.json"
++            artifact["with"]["path"], "artifacts/native-fixture/${{ matrix.profile }}.json"
++        )
++        self.assertEqual(
++            artifact["with"]["name"],
++            "native-controller-${{ matrix.profile }}-${{ github.run_attempt }}",
+         )
+         self.assertEqual(artifact["with"]["if-no-files-found"], "error")
+ 
+@@ -188,7 +199,8 @@ class WorkflowSafety(unittest.TestCase):
+         receipt = next(
+             step
+             for step in steps
+-            if step.get("with", {}).get("name") == "native-smoke-interruption"
++            if step.get("with", {}).get("name")
++            == "native-smoke-interruption-${{ github.run_attempt }}"
+         )
+         self.assertEqual(receipt["with"]["path"], "artifacts/native-smoke-interruption.json")
+         self.assertEqual(receipt["with"]["if-no-files-found"], "error")
+@@ -220,7 +232,8 @@ class WorkflowSafety(unittest.TestCase):
+         artifact = next(
+             step
+             for step in steps
+-            if step.get("with", {}).get("name") == "native-smoke-ssh-interruption"
++            if step.get("with", {}).get("name")
++            == "native-smoke-ssh-interruption-${{ github.run_attempt }}"
+         )
+         self.assertEqual(artifact["with"]["path"], "artifacts/native-smoke-ssh-interruption.json")
+         self.assertEqual(artifact["with"]["if-no-files-found"], "error")
+@@ -246,7 +259,8 @@ class WorkflowSafety(unittest.TestCase):
+         storage_receipt = next(
+             step
+             for step in steps
+-            if step.get("with", {}).get("name") == "native-smoke-storage-interruption"
++            if step.get("with", {}).get("name")
++            == "native-smoke-storage-interruption-${{ github.run_attempt }}"
+         )
+         self.assertEqual(
+             storage_receipt["with"]["path"], "artifacts/native-smoke-storage-interruption.json"
+diff --git a/tests/test_native_linux_enrollment.py b/tests/test_native_linux_enrollment.py
+index 7223516..90be6e2 100644
+--- a/tests/test_native_linux_enrollment.py
++++ b/tests/test_native_linux_enrollment.py
+@@ -242,9 +242,17 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
+         "qualify_source_successor",
+         lambda *a: a[-1].update(status="passed", observed_successor_verified=True),
+     )
+-    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a: None)
++
++    def cleanup(*args, storage_expected):
++        assert storage_expected is True
++
++    monkeypatch.setattr(native, "verify_guest_cleanup", cleanup)
+     monkeypatch.setattr(native, "provision_tools", lambda *args: {})
+-    monkeypatch.setattr(native, "boot_guest", lambda *args: None)
++
++    def guest(*args, profile):
++        assert profile == "baseline"
++
++    monkeypatch.setattr(native, "boot_guest", guest)
+     monkeypatch.setattr(
+         native,
+         "guest_inputs",
+@@ -267,7 +275,8 @@ def test_selected_run_records_failure_source_scope_and_required_statistics(
+         monkeypatch.setattr(native, "provision", package_failed)
+     elif failure in ("guest-classified", "guest-deadline"):
+ 
+-        def guest_failed(*args):
++        def guest_failed(*args, profile):
++            assert profile == "baseline"
+             raise native.GuestCommandError(
+                 "guest-ssh",
+                 "command-exit-255" if failure == "guest-classified" else "observation-deadline",
+diff --git a/tests/test_native_linux_roundtrip.py b/tests/test_native_linux_roundtrip.py
+index 51d20a4..4cfc518 100644
+--- a/tests/test_native_linux_roundtrip.py
++++ b/tests/test_native_linux_roundtrip.py
+@@ -423,7 +423,8 @@ def test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_tim
+     )
+     monkeypatch.setattr(native, "guest_inputs", lambda *a: nullcontext(SimpleNamespace()))
+ 
+-    def guest(*args):
++    def guest(*args, profile):
++        assert profile == "baseline"
+         observed.append("original-guest")
+         args[-1].update(controlled_original_guest=True)
+ 
+@@ -438,8 +439,12 @@ def test_baseline_keeps_all_unadvanced_controls_without_repeating_the_source_tim
+     def forbidden(*args, **kwargs):
+         pytest.fail("baseline repeated the independently required source-successor timeline")
+ 
++    def cleanup(*args, storage_expected):
++        assert storage_expected is True
++        observed.append("guest-cleanup")
++
+     monkeypatch.setattr(native, "boot_guest", guest)
+-    monkeypatch.setattr(native, "verify_guest_cleanup", lambda *a: observed.append("guest-cleanup"))
++    monkeypatch.setattr(native, "verify_guest_cleanup", cleanup)
+     monkeypatch.setattr(native, "guest_storage_faults", storage)
+     monkeypatch.setattr(native, "guest_reboot_faults", reboot)
+     monkeypatch.setattr(native, "qualify_source_successor", forbidden)
+@@ -469,6 +474,12 @@ def test_comparison_job_keeps_common_enrollment_controls_with_profile_owned_budg
+     workflow = yaml.load((root / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
+     baseline = workflow["jobs"]["native-controller"]
+     job = workflow["jobs"]["native-restored-successor"]
++    assert [item["profile"] for item in baseline["strategy"]["matrix"]["include"]] == [
++        "runtime",
++        "checkpoint",
++        "lifecycle",
++    ]
++    assert baseline["strategy"]["fail-fast"] == "false"
+     for key in ("if", "runs-on"):
+         assert job[key] == baseline[key]
+     assert job["needs"] == ["watchdogs", "watchdog-regressions"]
+@@ -495,6 +506,7 @@ def test_comparison_job_keeps_common_enrollment_controls_with_profile_owned_budg
+     assert "no native owner or product checkpoint qualification" in job["env"]["CHECK_SCOPE"]
+     upload = next(s for s in job["steps"] if "upload-artifact@" in s.get("uses", ""))
+     assert upload["if"] == "${{ always() }}"
++    assert upload["with"]["name"] == "native-restored-successor-${{ github.run_attempt }}"
+     assert upload["with"]["path"] == "artifacts/native-roundtrip/restored-successor.json"
+     assert upload["with"]["if-no-files-found"] == "error"
+     assert "tests/test_native_linux_roundtrip.py" in str(workflow["jobs"]["watchdog-regressions"])

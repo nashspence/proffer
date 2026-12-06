@@ -1,0 +1,1458 @@
+{
+  "kind": "confidence-only inert simulation and separate observed job metadata",
+  "native_qualification": false,
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "source_sha256_before": "7943fd30fd6536e31f7f848845a3f99972fe01b831626583304e6e7156879a17",
+  "source_sha256_after": "7943fd30fd6536e31f7f848845a3f99972fe01b831626583304e6e7156879a17",
+  "observed_context": {
+    "kind": "GitHub job metadata observation, not a rerun or native original replay",
+    "api_url": "https://api.github.com/repos/nashspence/fishhat/actions/runs/47675506275/jobs?filter=all&per_page=100",
+    "source_commit": "3676b1f76f1c809f87840a1a6b593e6d92c3f765",
+    "run_id": 47675506275,
+    "run_attempt": 1,
+    "retrieved_job_count": 26,
+    "selected_jobs": [
+      {
+        "id": 146166138325,
+        "name": "Disposable Linux controller prerequisites (not owner qualification)",
+        "conclusion": "failure",
+        "started_at": "2026-12-06T16:56:55Z",
+        "completed_at": "2026-12-06T17:43:42Z",
+        "seconds": 2807,
+        "url": "https://github.com/nashspence/fishhat/actions/runs/47675506275/job/146166138325"
+      },
+      {
+        "id": 146165227495,
+        "name": "Unit shard (Python 3.12, 1)",
+        "conclusion": "success",
+        "started_at": "2026-12-06T16:54:10Z",
+        "completed_at": "2026-12-06T17:40:49Z",
+        "seconds": 2799,
+        "url": "https://github.com/nashspence/fishhat/actions/runs/47675506275/job/146165227495"
+      },
+      {
+        "id": 146165227394,
+        "name": "Disposable Linux restored/source comparison (not owner qualification)",
+        "conclusion": "success",
+        "started_at": "2026-12-06T16:55:20Z",
+        "completed_at": "2026-12-06T17:15:51Z",
+        "seconds": 1231,
+        "url": "https://github.com/nashspence/fishhat/actions/runs/47675506275/job/146165227394"
+      }
+    ]
+  },
+  "assumptions": [
+    "All split times, overheads, failures and arrivals are hypothetical inputs.",
+    "All modeled fixtures become eligible at common time zero after candidate admission.",
+    "Runner slots have no queue delay or contention; more slots are not free CPU capacity.",
+    "Scope execution includes its workload, recovery and owned actor cleanup; fixture overhead adds bootstrap and teardown.",
+    "Independent fixture ownership and retry authorization must be established outside this arithmetic model.",
+    "Retries begin after every first-cohort fixture terminates; failed originals are retained elsewhere.",
+    "Continuous lifecycle and writer phases are indivisible fixture dispatches.",
+    "The 2799-second unit overlay assumes a common starting point only to illustrate another critical path.",
+    "Real unit/native job starts differ and other workflow dependencies remain; no end-to-end speedup is predicted.",
+    "The observed controller failed; 2807 seconds is not a successful campaign baseline."
+  ],
+  "hypothetical_input_fixtures": [
+    {
+      "name": "runtime",
+      "scopes": [
+        "runtime"
+      ],
+      "phases": [
+        [
+          "bootstrap",
+          270
+        ],
+        [
+          "complete-runtime-exercise",
+          1080
+        ],
+        [
+          "fixture-teardown",
+          90
+        ]
+      ]
+    },
+    {
+      "name": "checkpoint",
+      "scopes": [
+        "checkpoint"
+      ],
+      "phases": [
+        [
+          "bootstrap",
+          270
+        ],
+        [
+          "whole-checkpoint-writer-lifetime",
+          1800
+        ],
+        [
+          "fixture-teardown",
+          90
+        ]
+      ]
+    },
+    {
+      "name": "lifecycle",
+      "scopes": [
+        "lifecycle"
+      ],
+      "phases": [
+        [
+          "bootstrap",
+          270
+        ],
+        [
+          "before-loss",
+          180
+        ],
+        [
+          "cold-capture-restore-restart",
+          420
+        ],
+        [
+          "independent-fault-fixtures",
+          120
+        ],
+        [
+          "fixture-teardown",
+          90
+        ]
+      ]
+    },
+    {
+      "name": "restored-successor",
+      "scopes": [
+        "restored-successor"
+      ],
+      "phases": [
+        [
+          "bootstrap",
+          270
+        ],
+        [
+          "whole-source-advance-restored-comparison",
+          1200
+        ],
+        [
+          "fixture-teardown",
+          90
+        ]
+      ]
+    }
+  ],
+  "normal_schedules": {
+    "current_shape_two_slots": {
+      "makespan_seconds": 3960,
+      "work_seconds": 5520,
+      "dispatches": [
+        {
+          "fixture": "controller",
+          "scopes": [
+            "runtime",
+            "checkpoint",
+            "lifecycle"
+          ],
+          "slot": 0,
+          "start": 0,
+          "end": 3960,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "complete-runtime-exercise",
+              "start": 270,
+              "end": 1350
+            },
+            {
+              "phase": "whole-checkpoint-writer-lifetime",
+              "start": 1350,
+              "end": 3150
+            },
+            {
+              "phase": "before-loss",
+              "start": 3150,
+              "end": 3330
+            },
+            {
+              "phase": "cold-capture-restore-restart",
+              "start": 3330,
+              "end": 3750
+            },
+            {
+              "phase": "independent-fault-fixtures",
+              "start": 3750,
+              "end": 3870
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 3870,
+              "end": 3960
+            }
+          ]
+        },
+        {
+          "fixture": "restored-successor",
+          "scopes": [
+            "restored-successor"
+          ],
+          "slot": 1,
+          "start": 0,
+          "end": 1560,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "whole-source-advance-restored-comparison",
+              "start": 270,
+              "end": 1470
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 1470,
+              "end": 1560
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "fixture_dispatches": 2,
+        "phase_visits": 10,
+        "heap_pops": 2,
+        "heap_pushes": 2
+      }
+    },
+    "split_1_slots": {
+      "makespan_seconds": 6240,
+      "work_seconds": 6240,
+      "dispatches": [
+        {
+          "fixture": "runtime",
+          "scopes": [
+            "runtime"
+          ],
+          "slot": 0,
+          "start": 0,
+          "end": 1440,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "complete-runtime-exercise",
+              "start": 270,
+              "end": 1350
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 1350,
+              "end": 1440
+            }
+          ]
+        },
+        {
+          "fixture": "checkpoint",
+          "scopes": [
+            "checkpoint"
+          ],
+          "slot": 0,
+          "start": 1440,
+          "end": 3600,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 1440,
+              "end": 1710
+            },
+            {
+              "phase": "whole-checkpoint-writer-lifetime",
+              "start": 1710,
+              "end": 3510
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 3510,
+              "end": 3600
+            }
+          ]
+        },
+        {
+          "fixture": "lifecycle",
+          "scopes": [
+            "lifecycle"
+          ],
+          "slot": 0,
+          "start": 3600,
+          "end": 4680,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 3600,
+              "end": 3870
+            },
+            {
+              "phase": "before-loss",
+              "start": 3870,
+              "end": 4050
+            },
+            {
+              "phase": "cold-capture-restore-restart",
+              "start": 4050,
+              "end": 4470
+            },
+            {
+              "phase": "independent-fault-fixtures",
+              "start": 4470,
+              "end": 4590
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 4590,
+              "end": 4680
+            }
+          ]
+        },
+        {
+          "fixture": "restored-successor",
+          "scopes": [
+            "restored-successor"
+          ],
+          "slot": 0,
+          "start": 4680,
+          "end": 6240,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 4680,
+              "end": 4950
+            },
+            {
+              "phase": "whole-source-advance-restored-comparison",
+              "start": 4950,
+              "end": 6150
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 6150,
+              "end": 6240
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "fixture_dispatches": 4,
+        "phase_visits": 14,
+        "heap_pops": 4,
+        "heap_pushes": 4
+      }
+    },
+    "split_2_slots": {
+      "makespan_seconds": 3720,
+      "work_seconds": 6240,
+      "dispatches": [
+        {
+          "fixture": "runtime",
+          "scopes": [
+            "runtime"
+          ],
+          "slot": 0,
+          "start": 0,
+          "end": 1440,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "complete-runtime-exercise",
+              "start": 270,
+              "end": 1350
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 1350,
+              "end": 1440
+            }
+          ]
+        },
+        {
+          "fixture": "checkpoint",
+          "scopes": [
+            "checkpoint"
+          ],
+          "slot": 1,
+          "start": 0,
+          "end": 2160,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "whole-checkpoint-writer-lifetime",
+              "start": 270,
+              "end": 2070
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 2070,
+              "end": 2160
+            }
+          ]
+        },
+        {
+          "fixture": "lifecycle",
+          "scopes": [
+            "lifecycle"
+          ],
+          "slot": 0,
+          "start": 1440,
+          "end": 2520,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 1440,
+              "end": 1710
+            },
+            {
+              "phase": "before-loss",
+              "start": 1710,
+              "end": 1890
+            },
+            {
+              "phase": "cold-capture-restore-restart",
+              "start": 1890,
+              "end": 2310
+            },
+            {
+              "phase": "independent-fault-fixtures",
+              "start": 2310,
+              "end": 2430
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 2430,
+              "end": 2520
+            }
+          ]
+        },
+        {
+          "fixture": "restored-successor",
+          "scopes": [
+            "restored-successor"
+          ],
+          "slot": 1,
+          "start": 2160,
+          "end": 3720,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 2160,
+              "end": 2430
+            },
+            {
+              "phase": "whole-source-advance-restored-comparison",
+              "start": 2430,
+              "end": 3630
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 3630,
+              "end": 3720
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "fixture_dispatches": 4,
+        "phase_visits": 14,
+        "heap_pops": 4,
+        "heap_pushes": 4
+      }
+    },
+    "split_4_slots": {
+      "makespan_seconds": 2160,
+      "work_seconds": 6240,
+      "dispatches": [
+        {
+          "fixture": "runtime",
+          "scopes": [
+            "runtime"
+          ],
+          "slot": 0,
+          "start": 0,
+          "end": 1440,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "complete-runtime-exercise",
+              "start": 270,
+              "end": 1350
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 1350,
+              "end": 1440
+            }
+          ]
+        },
+        {
+          "fixture": "checkpoint",
+          "scopes": [
+            "checkpoint"
+          ],
+          "slot": 1,
+          "start": 0,
+          "end": 2160,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "whole-checkpoint-writer-lifetime",
+              "start": 270,
+              "end": 2070
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 2070,
+              "end": 2160
+            }
+          ]
+        },
+        {
+          "fixture": "lifecycle",
+          "scopes": [
+            "lifecycle"
+          ],
+          "slot": 2,
+          "start": 0,
+          "end": 1080,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "before-loss",
+              "start": 270,
+              "end": 450
+            },
+            {
+              "phase": "cold-capture-restore-restart",
+              "start": 450,
+              "end": 870
+            },
+            {
+              "phase": "independent-fault-fixtures",
+              "start": 870,
+              "end": 990
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 990,
+              "end": 1080
+            }
+          ]
+        },
+        {
+          "fixture": "restored-successor",
+          "scopes": [
+            "restored-successor"
+          ],
+          "slot": 3,
+          "start": 0,
+          "end": 1560,
+          "phases": [
+            {
+              "phase": "bootstrap",
+              "start": 0,
+              "end": 270
+            },
+            {
+              "phase": "whole-source-advance-restored-comparison",
+              "start": 270,
+              "end": 1470
+            },
+            {
+              "phase": "fixture-teardown",
+              "start": 1470,
+              "end": 1560
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "fixture_dispatches": 4,
+        "phase_visits": 14,
+        "heap_pops": 4,
+        "heap_pushes": 4
+      }
+    }
+  },
+  "illustrative_other_gate_overlay": {
+    "other_gate_seconds": 2799,
+    "current_shape_seconds": 3960,
+    "split_four_slots_seconds": 2799
+  },
+  "overhead_and_slot_sensitivity": [
+    {
+      "fixture_overhead_seconds": 0,
+      "slots": 1,
+      "baseline_seconds": 3600,
+      "split_seconds": 4800,
+      "baseline_work_seconds": 4800,
+      "split_work_seconds": 4800
+    },
+    {
+      "fixture_overhead_seconds": 0,
+      "slots": 2,
+      "baseline_seconds": 3600,
+      "split_seconds": 3000,
+      "baseline_work_seconds": 4800,
+      "split_work_seconds": 4800
+    },
+    {
+      "fixture_overhead_seconds": 0,
+      "slots": 4,
+      "baseline_seconds": 3600,
+      "split_seconds": 1800,
+      "baseline_work_seconds": 4800,
+      "split_work_seconds": 4800
+    },
+    {
+      "fixture_overhead_seconds": 360,
+      "slots": 1,
+      "baseline_seconds": 3960,
+      "split_seconds": 6240,
+      "baseline_work_seconds": 5520,
+      "split_work_seconds": 6240
+    },
+    {
+      "fixture_overhead_seconds": 360,
+      "slots": 2,
+      "baseline_seconds": 3960,
+      "split_seconds": 3720,
+      "baseline_work_seconds": 5520,
+      "split_work_seconds": 6240
+    },
+    {
+      "fixture_overhead_seconds": 360,
+      "slots": 4,
+      "baseline_seconds": 3960,
+      "split_seconds": 2160,
+      "baseline_work_seconds": 5520,
+      "split_work_seconds": 6240
+    },
+    {
+      "fixture_overhead_seconds": 900,
+      "slots": 1,
+      "baseline_seconds": 4500,
+      "split_seconds": 8400,
+      "baseline_work_seconds": 6600,
+      "split_work_seconds": 8400
+    },
+    {
+      "fixture_overhead_seconds": 900,
+      "slots": 2,
+      "baseline_seconds": 4500,
+      "split_seconds": 4800,
+      "baseline_work_seconds": 6600,
+      "split_work_seconds": 8400
+    },
+    {
+      "fixture_overhead_seconds": 900,
+      "slots": 4,
+      "baseline_seconds": 4500,
+      "split_seconds": 2700,
+      "baseline_work_seconds": 6600,
+      "split_work_seconds": 8400
+    },
+    {
+      "fixture_overhead_seconds": 1800,
+      "slots": 1,
+      "baseline_seconds": 5400,
+      "split_seconds": 12000,
+      "baseline_work_seconds": 8400,
+      "split_work_seconds": 12000
+    },
+    {
+      "fixture_overhead_seconds": 1800,
+      "slots": 2,
+      "baseline_seconds": 5400,
+      "split_seconds": 6600,
+      "baseline_work_seconds": 8400,
+      "split_work_seconds": 12000
+    },
+    {
+      "fixture_overhead_seconds": 1800,
+      "slots": 4,
+      "baseline_seconds": 5400,
+      "split_seconds": 3600,
+      "baseline_work_seconds": 8400,
+      "split_work_seconds": 12000
+    }
+  ],
+  "retry_cases": [
+    {
+      "failed_fixture_names": [
+        "lifecycle"
+      ],
+      "first_cohort": {
+        "makespan_seconds": 2160,
+        "work_seconds": 6240,
+        "dispatches": [
+          {
+            "fixture": "runtime",
+            "scopes": [
+              "runtime"
+            ],
+            "slot": 0,
+            "start": 0,
+            "end": 1440,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "complete-runtime-exercise",
+                "start": 270,
+                "end": 1350
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 1350,
+                "end": 1440
+              }
+            ]
+          },
+          {
+            "fixture": "checkpoint",
+            "scopes": [
+              "checkpoint"
+            ],
+            "slot": 1,
+            "start": 0,
+            "end": 2160,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "whole-checkpoint-writer-lifetime",
+                "start": 270,
+                "end": 2070
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 2070,
+                "end": 2160
+              }
+            ]
+          },
+          {
+            "fixture": "lifecycle",
+            "scopes": [
+              "lifecycle"
+            ],
+            "slot": 2,
+            "start": 0,
+            "end": 1080,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "before-loss",
+                "start": 270,
+                "end": 450
+              },
+              {
+                "phase": "cold-capture-restore-restart",
+                "start": 450,
+                "end": 870
+              },
+              {
+                "phase": "independent-fault-fixtures",
+                "start": 870,
+                "end": 990
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 990,
+                "end": 1080
+              }
+            ]
+          },
+          {
+            "fixture": "restored-successor",
+            "scopes": [
+              "restored-successor"
+            ],
+            "slot": 3,
+            "start": 0,
+            "end": 1560,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "whole-source-advance-restored-comparison",
+                "start": 270,
+                "end": 1470
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 1470,
+                "end": 1560
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "fixture_dispatches": 4,
+          "phase_visits": 14,
+          "heap_pops": 4,
+          "heap_pushes": 4
+        }
+      },
+      "selective_retry": {
+        "makespan_seconds": 1080,
+        "work_seconds": 1080,
+        "dispatches": [
+          {
+            "fixture": "lifecycle",
+            "scopes": [
+              "lifecycle"
+            ],
+            "slot": 0,
+            "start": 0,
+            "end": 1080,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "before-loss",
+                "start": 270,
+                "end": 450
+              },
+              {
+                "phase": "cold-capture-restore-restart",
+                "start": 450,
+                "end": 870
+              },
+              {
+                "phase": "independent-fault-fixtures",
+                "start": 870,
+                "end": 990
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 990,
+                "end": 1080
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "fixture_dispatches": 1,
+          "phase_visits": 5,
+          "heap_pops": 1,
+          "heap_pushes": 1
+        }
+      },
+      "full_retry_total_seconds": 4320,
+      "selective_retry_total_seconds": 3240,
+      "full_retry_work_seconds": 12480,
+      "selective_retry_work_seconds": 7320
+    },
+    {
+      "failed_fixture_names": [
+        "checkpoint"
+      ],
+      "first_cohort": {
+        "makespan_seconds": 2160,
+        "work_seconds": 6240,
+        "dispatches": [
+          {
+            "fixture": "runtime",
+            "scopes": [
+              "runtime"
+            ],
+            "slot": 0,
+            "start": 0,
+            "end": 1440,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "complete-runtime-exercise",
+                "start": 270,
+                "end": 1350
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 1350,
+                "end": 1440
+              }
+            ]
+          },
+          {
+            "fixture": "checkpoint",
+            "scopes": [
+              "checkpoint"
+            ],
+            "slot": 1,
+            "start": 0,
+            "end": 2160,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "whole-checkpoint-writer-lifetime",
+                "start": 270,
+                "end": 2070
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 2070,
+                "end": 2160
+              }
+            ]
+          },
+          {
+            "fixture": "lifecycle",
+            "scopes": [
+              "lifecycle"
+            ],
+            "slot": 2,
+            "start": 0,
+            "end": 1080,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "before-loss",
+                "start": 270,
+                "end": 450
+              },
+              {
+                "phase": "cold-capture-restore-restart",
+                "start": 450,
+                "end": 870
+              },
+              {
+                "phase": "independent-fault-fixtures",
+                "start": 870,
+                "end": 990
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 990,
+                "end": 1080
+              }
+            ]
+          },
+          {
+            "fixture": "restored-successor",
+            "scopes": [
+              "restored-successor"
+            ],
+            "slot": 3,
+            "start": 0,
+            "end": 1560,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "whole-source-advance-restored-comparison",
+                "start": 270,
+                "end": 1470
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 1470,
+                "end": 1560
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "fixture_dispatches": 4,
+          "phase_visits": 14,
+          "heap_pops": 4,
+          "heap_pushes": 4
+        }
+      },
+      "selective_retry": {
+        "makespan_seconds": 2160,
+        "work_seconds": 2160,
+        "dispatches": [
+          {
+            "fixture": "checkpoint",
+            "scopes": [
+              "checkpoint"
+            ],
+            "slot": 0,
+            "start": 0,
+            "end": 2160,
+            "phases": [
+              {
+                "phase": "bootstrap",
+                "start": 0,
+                "end": 270
+              },
+              {
+                "phase": "whole-checkpoint-writer-lifetime",
+                "start": 270,
+                "end": 2070
+              },
+              {
+                "phase": "fixture-teardown",
+                "start": 2070,
+                "end": 2160
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "fixture_dispatches": 1,
+          "phase_visits": 3,
+          "heap_pops": 1,
+          "heap_pushes": 1
+        }
+      },
+      "full_retry_total_seconds": 4320,
+      "selective_retry_total_seconds": 4320,
+      "full_retry_work_seconds": 12480,
+      "selective_retry_work_seconds": 8400
+    }
+  ],
+  "arrival_inputs": [
+    [
+      "candidate-0",
+      0
+    ],
+    [
+      "candidate-1",
+      600
+    ],
+    [
+      "candidate-2",
+      1200
+    ],
+    [
+      "candidate-3",
+      1800
+    ],
+    [
+      "candidate-4",
+      2400
+    ],
+    [
+      "candidate-5",
+      3000
+    ],
+    [
+      "candidate-6",
+      3600
+    ],
+    [
+      "candidate-7",
+      4200
+    ]
+  ],
+  "arrival_duration_seconds": 2700,
+  "arrival_models": [
+    {
+      "policy": "cancel-running",
+      "completed": [
+        {
+          "candidate": "candidate-7",
+          "start": 4200,
+          "end": 6900
+        }
+      ],
+      "cancelled": [
+        {
+          "candidate": "candidate-0",
+          "start": 0,
+          "end": 600
+        },
+        {
+          "candidate": "candidate-1",
+          "start": 600,
+          "end": 1200
+        },
+        {
+          "candidate": "candidate-2",
+          "start": 1200,
+          "end": 1800
+        },
+        {
+          "candidate": "candidate-3",
+          "start": 1800,
+          "end": 2400
+        },
+        {
+          "candidate": "candidate-4",
+          "start": 2400,
+          "end": 3000
+        },
+        {
+          "candidate": "candidate-5",
+          "start": 3000,
+          "end": 3600
+        },
+        {
+          "candidate": "candidate-6",
+          "start": 3600,
+          "end": 4200
+        }
+      ],
+      "replaced_pending": [],
+      "modelled_cancelled_work_seconds": 4200,
+      "makespan_seconds": 6900
+    },
+    {
+      "policy": "replace-pending",
+      "completed": [
+        {
+          "candidate": "candidate-0",
+          "start": 0,
+          "end": 2700
+        },
+        {
+          "candidate": "candidate-4",
+          "start": 2700,
+          "end": 5400
+        },
+        {
+          "candidate": "candidate-7",
+          "start": 5400,
+          "end": 8100
+        }
+      ],
+      "cancelled": [],
+      "replaced_pending": [
+        "candidate-1",
+        "candidate-2",
+        "candidate-3",
+        "candidate-5",
+        "candidate-6"
+      ],
+      "modelled_cancelled_work_seconds": 0,
+      "makespan_seconds": 8100
+    },
+    {
+      "policy": "fifo",
+      "completed": [
+        {
+          "candidate": "candidate-0",
+          "start": 0,
+          "end": 2700
+        },
+        {
+          "candidate": "candidate-1",
+          "start": 2700,
+          "end": 5400
+        },
+        {
+          "candidate": "candidate-2",
+          "start": 5400,
+          "end": 8100
+        },
+        {
+          "candidate": "candidate-3",
+          "start": 8100,
+          "end": 10800
+        },
+        {
+          "candidate": "candidate-4",
+          "start": 10800,
+          "end": 13500
+        },
+        {
+          "candidate": "candidate-5",
+          "start": 13500,
+          "end": 16200
+        },
+        {
+          "candidate": "candidate-6",
+          "start": 16200,
+          "end": 18900
+        },
+        {
+          "candidate": "candidate-7",
+          "start": 18900,
+          "end": 21600
+        }
+      ],
+      "cancelled": [],
+      "replaced_pending": [],
+      "modelled_cancelled_work_seconds": 0,
+      "makespan_seconds": 21600
+    }
+  ],
+  "fixed_slot_growth_observations": [
+    {
+      "fixtures_per_attempt": 16,
+      "attempts": 1,
+      "scheduled_fixture_attempts": 16,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 16,
+        "phase_visits": 48,
+        "heap_pops": 16,
+        "heap_pushes": 16
+      },
+      "wall_seconds": 6.051200000456447e-05,
+      "cpu_seconds": 5.993899999999497e-05
+    },
+    {
+      "fixtures_per_attempt": 16,
+      "attempts": 2,
+      "scheduled_fixture_attempts": 32,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 32,
+        "phase_visits": 96,
+        "heap_pops": 32,
+        "heap_pushes": 32
+      },
+      "wall_seconds": 0.00020978600002763415,
+      "cpu_seconds": 0.00021000100000000133
+    },
+    {
+      "fixtures_per_attempt": 16,
+      "attempts": 4,
+      "scheduled_fixture_attempts": 64,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 64,
+        "phase_visits": 192,
+        "heap_pops": 64,
+        "heap_pushes": 64
+      },
+      "wall_seconds": 0.00034229599998525373,
+      "cpu_seconds": 0.0003429479999999957
+    },
+    {
+      "fixtures_per_attempt": 64,
+      "attempts": 1,
+      "scheduled_fixture_attempts": 64,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 64,
+        "phase_visits": 192,
+        "heap_pops": 64,
+        "heap_pushes": 64
+      },
+      "wall_seconds": 0.00026437899998654757,
+      "cpu_seconds": 0.00026514300000000934
+    },
+    {
+      "fixtures_per_attempt": 64,
+      "attempts": 2,
+      "scheduled_fixture_attempts": 128,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 128,
+        "phase_visits": 384,
+        "heap_pops": 128,
+        "heap_pushes": 128
+      },
+      "wall_seconds": 0.0003697170000123151,
+      "cpu_seconds": 0.0003701779999999988
+    },
+    {
+      "fixtures_per_attempt": 64,
+      "attempts": 4,
+      "scheduled_fixture_attempts": 256,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 256,
+        "phase_visits": 768,
+        "heap_pops": 256,
+        "heap_pushes": 256
+      },
+      "wall_seconds": 0.001670749999959753,
+      "cpu_seconds": 0.0016708939999999922
+    },
+    {
+      "fixtures_per_attempt": 256,
+      "attempts": 1,
+      "scheduled_fixture_attempts": 256,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 256,
+        "phase_visits": 768,
+        "heap_pops": 256,
+        "heap_pushes": 256
+      },
+      "wall_seconds": 0.0008950199999731012,
+      "cpu_seconds": 0.0008953359999999966
+    },
+    {
+      "fixtures_per_attempt": 256,
+      "attempts": 2,
+      "scheduled_fixture_attempts": 512,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 512,
+        "phase_visits": 1536,
+        "heap_pops": 512,
+        "heap_pushes": 512
+      },
+      "wall_seconds": 0.0021021420000124635,
+      "cpu_seconds": 0.002103624999999998
+    },
+    {
+      "fixtures_per_attempt": 256,
+      "attempts": 4,
+      "scheduled_fixture_attempts": 1024,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 1024,
+        "phase_visits": 3072,
+        "heap_pops": 1024,
+        "heap_pushes": 1024
+      },
+      "wall_seconds": 0.0047676730000034695,
+      "cpu_seconds": 0.004768520999999998
+    },
+    {
+      "fixtures_per_attempt": 1024,
+      "attempts": 1,
+      "scheduled_fixture_attempts": 1024,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 1024,
+        "phase_visits": 3072,
+        "heap_pops": 1024,
+        "heap_pushes": 1024
+      },
+      "wall_seconds": 0.004974064999998973,
+      "cpu_seconds": 0.004975016999999998
+    },
+    {
+      "fixtures_per_attempt": 1024,
+      "attempts": 2,
+      "scheduled_fixture_attempts": 2048,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 2048,
+        "phase_visits": 6144,
+        "heap_pops": 2048,
+        "heap_pushes": 2048
+      },
+      "wall_seconds": 0.007893288999980541,
+      "cpu_seconds": 0.007894209999999999
+    },
+    {
+      "fixtures_per_attempt": 1024,
+      "attempts": 4,
+      "scheduled_fixture_attempts": 4096,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 4096,
+        "phase_visits": 12288,
+        "heap_pops": 4096,
+        "heap_pushes": 4096
+      },
+      "wall_seconds": 0.021250863000034315,
+      "cpu_seconds": 0.021252949999999993
+    },
+    {
+      "fixtures_per_attempt": 4096,
+      "attempts": 1,
+      "scheduled_fixture_attempts": 4096,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 4096,
+        "phase_visits": 12288,
+        "heap_pops": 4096,
+        "heap_pushes": 4096
+      },
+      "wall_seconds": 0.02042497699994783,
+      "cpu_seconds": 0.020425264999999998
+    },
+    {
+      "fixtures_per_attempt": 4096,
+      "attempts": 2,
+      "scheduled_fixture_attempts": 8192,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 8192,
+        "phase_visits": 24576,
+        "heap_pops": 8192,
+        "heap_pushes": 8192
+      },
+      "wall_seconds": 0.03715584100001479,
+      "cpu_seconds": 0.037154206999999995
+    },
+    {
+      "fixtures_per_attempt": 4096,
+      "attempts": 4,
+      "scheduled_fixture_attempts": 16384,
+      "slots": 4,
+      "counts": {
+        "fixture_dispatches": 16384,
+        "phase_visits": 49152,
+        "heap_pops": 16384,
+        "heap_pushes": 16384
+      },
+      "wall_seconds": 0.11101445899998907,
+      "cpu_seconds": 0.11100987000000001
+    }
+  ],
+  "measurement": {
+    "wall_seconds": 0.2540762989999621,
+    "cpu_seconds": 0.251992393
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "patch-reconstruction-confidence/v1",
+  "base_commit": "3676b1f76f1c809f87840a1a6b593e6d92c3f765",
+  "matched": true,
+  "tested_worktree_diff_sha256": "62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f",
+  "fresh_reconstruction_diff_sha256": "62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f",
+  "native_execution": false
+}

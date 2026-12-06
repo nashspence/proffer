@@ -1,0 +1,141 @@
+{
+  "kind": "handoff",
+  "issue": "https://github.com/nashspence/fishhat/issues/504",
+  "purpose": "Confidence-tested two-stage native scheduling reference: selected-candidate dispatch protection, independent complete fixture patches, same-candidate whole-fixture retry protocol and adverse scheduling/work experiments; not native qualification or integration acceptance.",
+  "producer": [
+    "OpenAI ChatGPT at nashspence's request"
+  ],
+  "requester": "nashspence",
+  "first_step": "Evaluate patches/protect-selected-candidate.patch as a separate finite change, then inspect HANDOFF.md and INTEGRATION.md for Stage A fixture integration and the separately gated Stage B native retry adapter. Record independent disposition in the owning issue.",
+  "source": {
+    "repository": "nashspence/fishhat",
+    "base": {
+      "ref": "main",
+      "commit": "3676b1f76f1c809f87840a1a6b593e6d92c3f765"
+    },
+    "work_state": "patches"
+  },
+  "artifacts": [
+    "handoffs/fishhat-native-scheduling/BOUNDARIES.md",
+    "handoffs/fishhat-native-scheduling/EXPERIMENTS.md",
+    "handoffs/fishhat-native-scheduling/HANDOFF.md",
+    "handoffs/fishhat-native-scheduling/INTEGRATION.md",
+    "handoffs/fishhat-native-scheduling/PROVENANCE.md",
+    "handoffs/fishhat-native-scheduling/VALIDATION.md",
+    "handoffs/fishhat-native-scheduling/boundary_probe.py",
+    "handoffs/fishhat-native-scheduling/campaign.py",
+    "handoffs/fishhat-native-scheduling/campaign_work.py",
+    "handoffs/fishhat-native-scheduling/evidence/boundary-probe.json",
+    "handoffs/fishhat-native-scheduling/evidence/campaign-work.json",
+    "handoffs/fishhat-native-scheduling/evidence/confidence-controls.json",
+    "handoffs/fishhat-native-scheduling/evidence/patch-reconstruction.json",
+    "handoffs/fishhat-native-scheduling/evidence/scheduling-experiments.json",
+    "handoffs/fishhat-native-scheduling/evidence/target-controls.json",
+    "handoffs/fishhat-native-scheduling/evidence/workflow-probe.json",
+    "handoffs/fishhat-native-scheduling/experiments.py",
+    "handoffs/fishhat-native-scheduling/patches/protect-selected-candidate.patch",
+    "handoffs/fishhat-native-scheduling/patches/stage-a-accounting.patch",
+    "handoffs/fishhat-native-scheduling/patches/stage-a-fixtures.patch",
+    "handoffs/fishhat-native-scheduling/patches/stage-a-policy-tests.patch",
+    "handoffs/fishhat-native-scheduling/patches/stage-a-workflow.patch",
+    "handoffs/fishhat-native-scheduling/run_confidence.py",
+    "handoffs/fishhat-native-scheduling/test_boundary_probe.py",
+    "handoffs/fishhat-native-scheduling/test_campaign.py",
+    "handoffs/fishhat-native-scheduling/test_campaign_adversarial.py",
+    "handoffs/fishhat-native-scheduling/test_experiments.py",
+    "handoffs/fishhat-native-scheduling/test_workflow_probe.py",
+    "handoffs/fishhat-native-scheduling/workflow_probe.py"
+  ],
+  "checks": [
+    {
+      "command": "python run_confidence.py --original-root /workspace/scratch/f250614a32bc/fishhat --patched-root /workspace/scratch/f250614a32bc/fishhat-scheduling-workflow --output evidence/confidence-controls.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Final reference code and patch hashes in evidence/confidence-controls.json; target diff SHA-256 62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f, reconstructed independently from the supplied patches. No native or complete clean-source acceptance."
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "76 reference methods; 3 Proffer protocol tests; compilation; reference/target lint, target format, patch application and whitespace checks passed. Final code and patches unchanged during checks."
+    },
+    {
+      "command": ".venv/bin/python -m pytest -q tests/test_native_linux_enrollment.py tests/test_native_linux_roundtrip.py tests/test_native_owner_wheels.py tests/test_ci_config.py --deselect=tests/test_native_linux_roundtrip.py::test_full_comparison_keeps_original_later_and_written_records_separate_until_teardown '--deselect=tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[prepopulated]' '--deselect=tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[later-source]' '--deselect=tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[same-canary]' '--deselect=tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[fsync]' '--deselect=tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[partial-advance]' '--deselect=tests/test_native_linux_roundtrip.py::test_incomplete_source_proof_refuses_before_any_private_restore[advance-statistics]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[status]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[phase]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[statistics]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[identity]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[challenge]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[original-reply]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[original-preservation]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_restored_evidence_cannot_claim_comparison_success[refusals]' '--deselect=tests/test_native_linux_roundtrip.py::test_failed_restored_execution_keeps_original_problem_and_actual_cleanup[prelaunch-refused]' '--deselect=tests/test_native_linux_roundtrip.py::test_failed_restored_execution_keeps_original_problem_and_actual_cleanup[canary-changed]' '--deselect=tests/test_native_linux_roundtrip.py::test_failed_restored_execution_keeps_original_problem_and_actual_cleanup[missing-statistics]' '--deselect=tests/test_native_linux_roundtrip.py::test_actual_restored_remnant_blocks_final_acceptance[disk-path]' '--deselect=tests/test_native_linux_roundtrip.py::test_actual_restored_remnant_blocks_final_acceptance[protected-path]' '--deselect=tests/test_native_linux_roundtrip.py::test_actual_restored_remnant_blocks_final_acceptance[endpoint]' --deselect=tests/test_native_linux_roundtrip.py::test_selected_comparison_profile_requires_the_typed_partial_restore_before_success '--deselect=tests/test_native_linux_roundtrip.py::test_partial_qualification_failure_cannot_accept_the_normal_comparison[raises]' '--deselect=tests/test_native_linux_roundtrip.py::test_partial_qualification_failure_cannot_accept_the_normal_comparison[missing-statistics]'",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Final reference code and patch hashes in evidence/confidence-controls.json; target diff SHA-256 62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f, reconstructed independently from the supplied patches. No native or complete clean-source acceptance."
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "223 selected existing Fishhat controls passed on the final dirty worktree; 24 socket-dependent controls deliberately remain unpassed. Normal validation plugin retained. Exact source, output, deselections and earlier failures in evidence/target-controls.json."
+    },
+    {
+      "command": "python boundary_probe.py --original /workspace/scratch/f250614a32bc/fishhat/scripts/native_linux_enrollment.py --patched /workspace/scratch/f250614a32bc/fishhat-scheduling-workflow/scripts/native_linux_enrollment.py --output evidence/boundary-probe.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Final reference code and patch hashes in evidence/confidence-controls.json; target diff SHA-256 62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f, reconstructed independently from the supplied patches. No native or complete clean-source acceptance."
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "Actual extracted orchestration with inert doubles: 25 owned operation classes, 42 action failures, 13 cleanup controls; no native execution."
+    },
+    {
+      "command": "python workflow_probe.py --original-root /workspace/scratch/f250614a32bc/fishhat --patched-root /workspace/scratch/f250614a32bc/fishhat-scheduling-workflow --output evidence/workflow-probe.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Final reference code and patch hashes in evidence/confidence-controls.json; target diff SHA-256 62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f, reconstructed independently from the supplied patches. No native or complete clean-source acceptance."
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "Dispatch-only cancellation protection and actual unchanged watchdog planner/guard checked; no GitHub workflow executed."
+    },
+    {
+      "command": "python experiments.py --output evidence/scheduling-experiments.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Final reference code and patch hashes in evidence/confidence-controls.json; target diff SHA-256 62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f, reconstructed independently from the supplied patches. No native or complete clean-source acceptance."
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "Deterministic hypothetical schedules and adverse capacity/setup scenarios; 15 increasing extents through 16,384 fixture attempts. Actual job metadata is separately identified. No native speedup claim."
+    },
+    {
+      "command": "python campaign_work.py --output evidence/campaign-work.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Final reference code and patch hashes in evidence/confidence-controls.json; target diff SHA-256 62fb3d48b0c81c7f85e459f9dfbcbc7c0566bfda268eadbdaf1c7eb1c35b4e2f, reconstructed independently from the supplied patches. No native or complete clean-source acceptance."
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "Eight final-join extent observations through 12,288 synthetic originals and four repeated-join adverse observations; exact complete byte/read counts retained."
+    },
+    {
+      "command": "/workspace/scratch/f250614a32bc/fishhat-scheduling-workflow/.venv/bin/python -m pytest -q tests/test_native_linux_roundtrip.py::test_full_comparison_keeps_original_later_and_written_records_separate_until_teardown",
+      "result": "failed",
+      "source": {
+        "kind": "commit",
+        "id": "3676b1f76f1c809f87840a1a6b593e6d92c3f765"
+      },
+      "environment": "Linux x86_64; Python 3.12.16; PyYAML 6.0.3; Fishhat locked Ruff 0.17.1 and pytest 9.1.1 where used.",
+      "notes": "The host refuses AF_UNIX socket bind with EPERM. A direct short-path control reproduces it. This is an explicit environment gap; the 24 related target checks remain unpassed, not reclassified."
+    },
+    {
+      "command": "make check",
+      "result": "not-run",
+      "reason": "Maintainer requested confidence testing, not complete Fishhat qualification; focused dirty-worktree controls are not a canonical current-source unit receipt."
+    },
+    {
+      "command": "GitHub Actions native profiles on the integrated Fishhat candidate",
+      "result": "not-run",
+      "reason": "No native campaign, VM, privileged guest setup, real retry dispatch or patched Fishhat workflow was launched. Native fixture independence, real cleanup, all retained scopes/cases and budgets remain unqualified."
+    }
+  ],
+  "limitations": [
+    "Reference branch only; no Fishhat code branch or workflow changed remotely, and no permission to merge inferred.",
+    "223 selected target controls pass; 24 socket-dependent controls remain unpassed due to EPERM reproduced on unchanged baseline. All failed/corrected runs are retained.",
+    "Stage B has no authenticated GitHub collector, retry-admission dispatcher, native readers, deferred cleanup or atomic publication/consumption implementation. Caller types and hashes are not authentication.",
+    "The original same-run installed candidate boundary and single-attempt unit receipt rule remain intact; no cross-commit or cross-run proof reuse.",
+    "Only explicit workflow_dispatch campaigns are protected from later automatic main pushes. Dispatch creates a new full CI/build and does not protect an already-running automatic run.",
+    "New fixture conditions and repeated setup costs require native qualification; all 37 retained native scopes, 71 journal cases and approved complete-workflow budgets remain required.",
+    "Per-attempt direct owner reviews plus one final full join avoid repeated historical-reader amplification; per-call linearity alone is not complete campaign growth conformance.",
+    "Native and production qualification remain false. Simulation durations are hypothetical; no measured Fishhat speedup or release eligibility."
+  ]
+}

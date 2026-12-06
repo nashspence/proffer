@@ -1,0 +1,33 @@
+diff --git a/policy/checks.json b/policy/checks.json
+index 9a7ebab..2327492 100644
+--- a/policy/checks.json
++++ b/policy/checks.json
+@@ -67,8 +67,8 @@
+       ],
+       "requiredness_authority": "release.toml#/governance/required_checks",
+       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+-      "scope": "explicitly enrolled disposable controller dependency, paused TCG/QMP identities and owned-controller fault cleanup and authenticated guest boot/SSH identity and owned disks, isolated guest filesystems/account permissions and partial-storage setup cleanup and owned guest process kill/reaping and independently observed SSH transport loss/retry and isolated real project-quota exhaustion and exact owned allocation release/reuse and known allocation destruction with independent absence/retry after an unadmitted cleanup reply and protected partial quota custody/selected interruption recovery and independently observed graceful same-controller reboot/persisted root canary and separately interrupted reboot observation with exact whole-guest cleanup and verified offline standalone snapshots of stopped owned guest disks and exact protected boot-input borrowing across an original-disk cold controller replacement and complete independently owned private restored disk inputs from verified sealed snapshots and independently authenticated fresh boot of private restored disks under an explicitly owned writable lifetime and exact same-run approved host wheel payload custody with isolated root/peer imports and permission/refusal/interruption witnesses and fixed static bootstrap input/source custody with actual root/peer loader-environment clearing, effective unsanitized controls and interrupted candidate/fresh retry and a repository-built fixed static launch primitive with original-credential rejection, complete literal argv, inherited descriptor closure and independently observed cleanup and a fixed installed host command with exact protected runtime/wheel custody, actual root/peer offline invocation, independent live process/file-origin traces, untraced credential rejection and preserved interruption/fresh retry and installed protected checkpoint serialization/CAS, exact-current synchronization, retained uncertainty and owned actor cleanup on distinct authority/journal filesystems and installed authenticated checkpoint inspection/publication and protected process-subtree exclusion prerequisites; no native owner qualification; no full pre/post-snapshot roundtrip qualification",
+-      "work_sha256": "652a10188239ff9fdbfe9d37d94583ce01dbb9b251a2e196c00308883439243f"
++      "scope": "${{ matrix.scope }}",
++      "work_sha256": "a58ba7be7939c8ba9424b74173cc0cbf29cb30858503f398d265fa67a2a8e6c3"
+     },
+     ".github/workflows/ci.yml:native-prerequisites": {
+       "authority": "release.toml",
+@@ -79,7 +79,7 @@
+       "requiredness_authority": "release.toml#/governance/required_checks",
+       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+       "scope": "disposable-runner prerequisites, root SSH lifetime/listener custody, retained image/loop/private-mount custody and independently witnessed pre-manager interruption, SSH and storage setup interruption cleanup only; not deployment qualification",
+-      "work_sha256": "7377d47edce75f3096e844fe0d364d5a96c2bd90fc73e48aa3af366e7e6eeba0"
++      "work_sha256": "e0dddc1f3a163bd9cabc1ff7eea01a35efbd5763b8dfecf9178c940cbc4cc7f3"
+     },
+     ".github/workflows/ci.yml:native-restored-successor": {
+       "authority": "scripts/native_linux_enrollment.py",
+@@ -89,7 +89,7 @@
+       "requiredness_authority": "release.toml#/governance/required_checks",
+       "result_authority": "GitHub job conclusion; classification supplies no execution proof",
+       "scope": "explicitly enrolled cold-byte older-restored/newer-source comparison, active immutable complete capture, separately fsynced and witnessed later-source canary, exact protected boot inputs and private writable restored disks, independent fresh original-canary observations and original/later source preservation, complete owned controller/process-group/endpoint/path teardown; no native owner or product checkpoint qualification",
+-      "work_sha256": "8f4f50576ab326442e5e6671a8766825425c6509875bb9ae9c1064e2964a6ce4"
++      "work_sha256": "82b7fc08ce78c9dd97798d0b6e293a2ee06694cdd7f19e321764107c1ec93b73"
+     },
+     ".github/workflows/ci.yml:package": {
+       "authority": "release.toml",

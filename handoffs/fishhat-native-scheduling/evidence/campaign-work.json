@@ -1,0 +1,374 @@
+{
+  "kind": "confidence-only synthetic final-join work experiment",
+  "native_qualification": false,
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "source_sha256_before": {
+    "campaign.py": "a66a4235b33f87c656963d0653f7077cb556d2e40ce2b5b77510fea0ff89a840",
+    "test_campaign.py": "a7a8e85a5d60bc48a3b8426cd2a0ea7e3e67bacf43ed0797995261f15e35bff5",
+    "campaign_work.py": "6bfc970f66ee09dcb61b883d17a1d407ba9856ff90ca6c4bc2095029a5a4686d"
+  },
+  "source_sha256_after": {
+    "campaign.py": "a66a4235b33f87c656963d0653f7077cb556d2e40ce2b5b77510fea0ff89a840",
+    "test_campaign.py": "a7a8e85a5d60bc48a3b8426cd2a0ea7e3e67bacf43ed0797995261f15e35bff5",
+    "campaign_work.py": "6bfc970f66ee09dcb61b883d17a1d407ba9856ff90ca6c4bc2095029a5a4686d"
+  },
+  "limitations": [
+    "Tiny synthetic originals and synthetic semantic/cleanup predicates, not native evidence.",
+    "Direct owner reads are modeled independently of final assembly; no cached verdict grants acceptance.",
+    "One final complete join reads each original once; one prior direct review makes two reads per original.",
+    "Running the full history join after every retry repeats earlier reads and is intentionally demonstrated as an antipattern.",
+    "No persistent byte cache, provider pagination adapter, current-authority reuse, or native dispatcher is implemented.",
+    "Integration growth evidence must account for preparation, control-plane discovery, every retry, parsing, final assembly and publication.",
+    "Per-call linearity is not a complete campaign growth claim."
+  ],
+  "single_final_join_observations": [
+    {
+      "suites": 16,
+      "attempts_per_suite": 1,
+      "unique_originals": 16,
+      "unique_raw_bytes": 12562,
+      "preparation": {
+        "wall_seconds": 0.0009463779999805411,
+        "cpu_seconds": 0.0009476129999999999
+      },
+      "direct_owner_reviews": {
+        "originals_read": 16,
+        "raw_bytes_read": 12562,
+        "wall_seconds": 0.00015742799996587564,
+        "cpu_seconds": 0.0001580539999999908
+      },
+      "single_final_join": {
+        "wall_seconds": 0.0013504070000180945,
+        "cpu_seconds": 0.0013519220000000054,
+        "originals_read": 16,
+        "raw_bytes_read": 12562
+      },
+      "lifetime_original_reads": 32,
+      "lifetime_raw_bytes_read": 25124,
+      "failed_originals_retained": 0,
+      "complete": true
+    },
+    {
+      "suites": 16,
+      "attempts_per_suite": 3,
+      "unique_originals": 48,
+      "unique_raw_bytes": 37718,
+      "preparation": {
+        "wall_seconds": 0.0011677810000492173,
+        "cpu_seconds": 0.0011683100000000057
+      },
+      "direct_owner_reviews": {
+        "originals_read": 48,
+        "raw_bytes_read": 37718,
+        "wall_seconds": 0.00035747900005844713,
+        "cpu_seconds": 0.00035784000000001204
+      },
+      "single_final_join": {
+        "wall_seconds": 0.0019721639998806495,
+        "cpu_seconds": 0.0019733319999999943,
+        "originals_read": 48,
+        "raw_bytes_read": 37718
+      },
+      "lifetime_original_reads": 96,
+      "lifetime_raw_bytes_read": 75436,
+      "failed_originals_retained": 32,
+      "complete": true
+    },
+    {
+      "suites": 128,
+      "attempts_per_suite": 1,
+      "unique_originals": 128,
+      "unique_raw_bytes": 100790,
+      "preparation": {
+        "wall_seconds": 0.0031031810001422855,
+        "cpu_seconds": 0.003103795999999992
+      },
+      "direct_owner_reviews": {
+        "originals_read": 128,
+        "raw_bytes_read": 100790,
+        "wall_seconds": 0.0009392169999955513,
+        "cpu_seconds": 0.0009399409999999997
+      },
+      "single_final_join": {
+        "wall_seconds": 0.0050298270000439516,
+        "cpu_seconds": 0.005031080000000007,
+        "originals_read": 128,
+        "raw_bytes_read": 100790
+      },
+      "lifetime_original_reads": 256,
+      "lifetime_raw_bytes_read": 201580,
+      "failed_originals_retained": 0,
+      "complete": true
+    },
+    {
+      "suites": 128,
+      "attempts_per_suite": 3,
+      "unique_originals": 384,
+      "unique_raw_bytes": 302626,
+      "preparation": {
+        "wall_seconds": 0.0078195850001066,
+        "cpu_seconds": 0.007820650999999998
+      },
+      "direct_owner_reviews": {
+        "originals_read": 384,
+        "raw_bytes_read": 302626,
+        "wall_seconds": 0.0033659769999303535,
+        "cpu_seconds": 0.0033679570000000048
+      },
+      "single_final_join": {
+        "wall_seconds": 0.019471549999934723,
+        "cpu_seconds": 0.01947525900000001,
+        "originals_read": 384,
+        "raw_bytes_read": 302626
+      },
+      "lifetime_original_reads": 768,
+      "lifetime_raw_bytes_read": 605252,
+      "failed_originals_retained": 256,
+      "complete": true
+    },
+    {
+      "suites": 1024,
+      "attempts_per_suite": 1,
+      "unique_originals": 1024,
+      "unique_raw_bytes": 808702,
+      "preparation": {
+        "wall_seconds": 0.025982391000070493,
+        "cpu_seconds": 0.025984436000000014
+      },
+      "direct_owner_reviews": {
+        "originals_read": 1024,
+        "raw_bytes_read": 808702,
+        "wall_seconds": 0.006497319999880347,
+        "cpu_seconds": 0.006497481999999999
+      },
+      "single_final_join": {
+        "wall_seconds": 0.04069553299996187,
+        "cpu_seconds": 0.040684314,
+        "originals_read": 1024,
+        "raw_bytes_read": 808702
+      },
+      "lifetime_original_reads": 2048,
+      "lifetime_raw_bytes_read": 1617404,
+      "failed_originals_retained": 0,
+      "complete": true
+    },
+    {
+      "suites": 1024,
+      "attempts_per_suite": 3,
+      "unique_originals": 3072,
+      "unique_raw_bytes": 2428154,
+      "preparation": {
+        "wall_seconds": 0.05819963700014341,
+        "cpu_seconds": 0.05820129299999999
+      },
+      "direct_owner_reviews": {
+        "originals_read": 3072,
+        "raw_bytes_read": 2428154,
+        "wall_seconds": 0.02164670100000876,
+        "cpu_seconds": 0.02164828599999999
+      },
+      "single_final_join": {
+        "wall_seconds": 0.11247742700015806,
+        "cpu_seconds": 0.112478244,
+        "originals_read": 3072,
+        "raw_bytes_read": 2428154
+      },
+      "lifetime_original_reads": 6144,
+      "lifetime_raw_bytes_read": 4856308,
+      "failed_originals_retained": 2048,
+      "complete": true
+    },
+    {
+      "suites": 4096,
+      "attempts_per_suite": 1,
+      "unique_originals": 4096,
+      "unique_raw_bytes": 3244798,
+      "preparation": {
+        "wall_seconds": 0.09127460499985318,
+        "cpu_seconds": 0.09127078
+      },
+      "direct_owner_reviews": {
+        "originals_read": 4096,
+        "raw_bytes_read": 3244798,
+        "wall_seconds": 0.028324734999841894,
+        "cpu_seconds": 0.028327236000000033
+      },
+      "single_final_join": {
+        "wall_seconds": 0.15659808800000974,
+        "cpu_seconds": 0.15658906300000008,
+        "originals_read": 4096,
+        "raw_bytes_read": 3244798
+      },
+      "lifetime_original_reads": 8192,
+      "lifetime_raw_bytes_read": 6489596,
+      "failed_originals_retained": 0,
+      "complete": true
+    },
+    {
+      "suites": 4096,
+      "attempts_per_suite": 3,
+      "unique_originals": 12288,
+      "unique_raw_bytes": 9764738,
+      "preparation": {
+        "wall_seconds": 0.2569648270000471,
+        "cpu_seconds": 0.256959988
+      },
+      "direct_owner_reviews": {
+        "originals_read": 12288,
+        "raw_bytes_read": 9764738,
+        "wall_seconds": 0.08786126800009697,
+        "cpu_seconds": 0.08784048199999994
+      },
+      "single_final_join": {
+        "wall_seconds": 0.4855310789998839,
+        "cpu_seconds": 0.48550336800000005,
+        "originals_read": 12288,
+        "raw_bytes_read": 9764738
+      },
+      "lifetime_original_reads": 24576,
+      "lifetime_raw_bytes_read": 19529476,
+      "failed_originals_retained": 8192,
+      "complete": true
+    }
+  ],
+  "repeated_join_antipattern_observations": [
+    {
+      "suites": 1,
+      "attempts": 1,
+      "full_history_calls": 1,
+      "unique_originals": 1,
+      "cumulative_original_reads": 1,
+      "cumulative_raw_bytes_read": 784,
+      "single_final_join_original_reads": 1,
+      "calls": [
+        {
+          "attempt": 1,
+          "originals_read": 1,
+          "raw_bytes_read": 784
+        }
+      ],
+      "wall_seconds": 0.00020486900007199438,
+      "cpu_seconds": 0.0002018990000001164,
+      "disposition": "rejected integration call pattern; not a recommended scheduler"
+    },
+    {
+      "suites": 1,
+      "attempts": 2,
+      "full_history_calls": 2,
+      "unique_originals": 2,
+      "cumulative_original_reads": 3,
+      "cumulative_raw_bytes_read": 2354,
+      "single_final_join_original_reads": 2,
+      "calls": [
+        {
+          "attempt": 1,
+          "originals_read": 1,
+          "raw_bytes_read": 785
+        },
+        {
+          "attempt": 2,
+          "originals_read": 2,
+          "raw_bytes_read": 1569
+        }
+      ],
+      "wall_seconds": 0.0002477940001881507,
+      "cpu_seconds": 0.0002479580000001036,
+      "disposition": "rejected integration call pattern; not a recommended scheduler"
+    },
+    {
+      "suites": 1,
+      "attempts": 4,
+      "full_history_calls": 4,
+      "unique_originals": 4,
+      "cumulative_original_reads": 10,
+      "cumulative_raw_bytes_read": 7849,
+      "single_final_join_original_reads": 4,
+      "calls": [
+        {
+          "attempt": 1,
+          "originals_read": 1,
+          "raw_bytes_read": 785
+        },
+        {
+          "attempt": 2,
+          "originals_read": 2,
+          "raw_bytes_read": 1570
+        },
+        {
+          "attempt": 3,
+          "originals_read": 3,
+          "raw_bytes_read": 2355
+        },
+        {
+          "attempt": 4,
+          "originals_read": 4,
+          "raw_bytes_read": 3139
+        }
+      ],
+      "wall_seconds": 0.0010178059999361722,
+      "cpu_seconds": 0.0010190590000000999,
+      "disposition": "rejected integration call pattern; not a recommended scheduler"
+    },
+    {
+      "suites": 1,
+      "attempts": 8,
+      "full_history_calls": 8,
+      "unique_originals": 8,
+      "cumulative_original_reads": 36,
+      "cumulative_raw_bytes_read": 28259,
+      "single_final_join_original_reads": 8,
+      "calls": [
+        {
+          "attempt": 1,
+          "originals_read": 1,
+          "raw_bytes_read": 785
+        },
+        {
+          "attempt": 2,
+          "originals_read": 2,
+          "raw_bytes_read": 1570
+        },
+        {
+          "attempt": 3,
+          "originals_read": 3,
+          "raw_bytes_read": 2355
+        },
+        {
+          "attempt": 4,
+          "originals_read": 4,
+          "raw_bytes_read": 3140
+        },
+        {
+          "attempt": 5,
+          "originals_read": 5,
+          "raw_bytes_read": 3925
+        },
+        {
+          "attempt": 6,
+          "originals_read": 6,
+          "raw_bytes_read": 4710
+        },
+        {
+          "attempt": 7,
+          "originals_read": 7,
+          "raw_bytes_read": 5495
+        },
+        {
+          "attempt": 8,
+          "originals_read": 8,
+          "raw_bytes_read": 6279
+        }
+      ],
+      "wall_seconds": 0.0015620159999798489,
+      "cpu_seconds": 0.001563055000000091,
+      "disposition": "rejected integration call pattern; not a recommended scheduler"
+    }
+  ],
+  "measurement": {
+    "wall_seconds": 1.4379593230000864,
+    "cpu_seconds": 1.43672745
+  }
+}

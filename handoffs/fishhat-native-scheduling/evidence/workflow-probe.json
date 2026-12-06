@@ -1,0 +1,40 @@
+{
+  "format": "workflow-confidence/v1",
+  "native_execution": false,
+  "github_workflow_execution": false,
+  "checks": {
+    "automatic_main": {
+      "group": "ci-CI-refs/heads/main",
+      "cancel": true
+    },
+    "selected_dispatch": {
+      "group": "ci-CI-102",
+      "cancel": false
+    },
+    "profiles": [
+      "runtime",
+      "checkpoint",
+      "lifecycle"
+    ],
+    "max_parallel": 2,
+    "unchanged_job_families": 14
+  },
+  "original_sha256": "532d9c182279a9946273eb44b678c45400eb6dfa035541ac15a3ee75d41ccfa9",
+  "patched_sha256": "c8ac012d4916d730ca6ff702d402974eaf6047aa712ea61150a06e024f25192b",
+  "actual_watchdog_plans": [
+    {
+      "scale": "1",
+      "native_minutes": 60
+    },
+    {
+      "scale": "4",
+      "native_minutes": 240
+    }
+  ],
+  "actual_watchdog_guard": "passed",
+  "policy_source_hashes": {
+    "validation_workflows.py": "2e835e390a08a8d201af5cc13ff1461d61e4d215e47615ae6ae26906f1648d9f",
+    "validation_watchdogs.py": "54e54d3ceed4b0453c0c85bf598be42ddcf825c0c8052d135201c2717bd5d7ae",
+    "validation_timeouts.py": "7df8307c9a1c80e371eb866db4d540262acae24b6799c398a0a056024dcfadbe"
+  }
+}
