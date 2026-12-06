@@ -1,0 +1,71 @@
+{
+  "fishhat_parser_base": "1021b66bc325ba203d383c9faaf4f4663eafd0d0",
+  "native_qualified": false,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "results": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "elapsed_seconds": 0.22315805600010208,
+      "exit_code": 0,
+      "output": "test_invalid_variants (test_contract.ContractTests.test_invalid_variants) ... ok\ntest_schema (test_contract.ContractTests.test_schema) ... ok\ntest_valid_fixtures (test_contract.ContractTests.test_valid_fixtures) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.059s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "handoffs/fishhat-native-evidence",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "elapsed_seconds": 2.207965138999498,
+      "exit_code": 0,
+      "output": "test_all_expected_readers_and_common_reader_run (test_evidence_bundle.EvidenceBundleTests.test_all_expected_readers_and_common_reader_run) ... ok\ntest_common_cannot_smuggle_a_domain_original (test_evidence_bundle.EvidenceBundleTests.test_common_cannot_smuggle_a_domain_original) ... ok\ntest_complete_originals_records_and_independent_readers_roundtrip (test_evidence_bundle.EvidenceBundleTests.test_complete_originals_records_and_independent_readers_roundtrip) ... ok\ntest_corrupt_data_crc_is_detected_after_outer_wire_is_rebound (test_evidence_bundle.EvidenceBundleTests.test_corrupt_data_crc_is_detected_after_outer_wire_is_rebound) ... ok\ntest_duplicate_json_fields_and_nonfinite_json_are_refused (test_evidence_bundle.EvidenceBundleTests.test_duplicate_json_fields_and_nonfinite_json_are_refused) ... ok\ntest_early_original_stream_close_checks_current_custody (test_evidence_bundle.EvidenceBundleTests.test_early_original_stream_close_checks_current_custody) ... ok\ntest_expected_domain_inventory_is_complete_and_unique (test_evidence_bundle.EvidenceBundleTests.test_expected_domain_inventory_is_complete_and_unique) ... ok\ntest_foreign_domain_reference_and_unreferenced_original_are_refused (test_evidence_bundle.EvidenceBundleTests.test_foreign_domain_reference_and_unreferenced_original_are_refused) ... ok\ntest_foreign_expected_bindings_and_boolean_attempt_are_refused (test_evidence_bundle.EvidenceBundleTests.test_foreign_expected_bindings_and_boolean_attempt_are_refused) ... ok\ntest_forged_original_handle_and_invalid_chunk_extent_are_refused (test_evidence_bundle.EvidenceBundleTests.test_forged_original_handle_and_invalid_chunk_extent_are_refused) ... ok\ntest_incomplete_or_foreign_cleanup_cannot_verify (test_evidence_bundle.EvidenceBundleTests.test_incomplete_or_foreign_cleanup_cannot_verify) ... ok\ntest_incomplete_writer_cannot_supply_finalized_evidence (test_evidence_bundle.EvidenceBundleTests.test_incomplete_writer_cannot_supply_finalized_evidence) ... ok\ntest_index_source_and_member_descriptor_mutations_are_refused (test_evidence_bundle.EvidenceBundleTests.test_index_source_and_member_descriptor_mutations_are_refused) ... ok\ntest_malformed_index_domain_types_are_refused (test_evidence_bundle.EvidenceBundleTests.test_malformed_index_domain_types_are_refused) ... ok\ntest_missing_duplicate_extra_and_foreign_zip_members_are_refused (test_evidence_bundle.EvidenceBundleTests.test_missing_duplicate_extra_and_foreign_zip_members_are_refused) ... ok\ntest_missing_extra_or_unapproved_reader_cannot_verify (test_evidence_bundle.EvidenceBundleTests.test_missing_extra_or_unapproved_reader_cannot_verify) ... ok\ntest_mutation_during_independent_reader_is_detected_by_final_custody_check (test_evidence_bundle.EvidenceBundleTests.test_mutation_during_independent_reader_is_detected_by_final_custody_check) ... ok\ntest_no_extraction_is_required (test_evidence_bundle.EvidenceBundleTests.test_no_extraction_is_required) ... ok\ntest_nonbinary_read_result_is_not_treated_as_complete_empty_original (test_evidence_bundle.EvidenceBundleTests.test_nonbinary_read_result_is_not_treated_as_complete_empty_original) ... ok\ntest_nonregular_fifo_is_refused_without_waiting_for_a_writer (test_evidence_bundle.EvidenceBundleTests.test_nonregular_fifo_is_refused_without_waiting_for_a_writer) ... ok\ntest_nonzero_producer_remains_inspectable_but_cannot_verify (test_evidence_bundle.EvidenceBundleTests.test_nonzero_producer_remains_inspectable_but_cannot_verify) ... ok\ntest_overflowing_json_numbers_are_refused_with_valid_member_hashes (test_evidence_bundle.EvidenceBundleTests.test_overflowing_json_numbers_are_refused_with_valid_member_hashes) ... ok\ntest_path_replacement_and_symlink_are_not_admitted_as_same_custody (test_evidence_bundle.EvidenceBundleTests.test_path_replacement_and_symlink_are_not_admitted_as_same_custody) ... ok\ntest_public_domain_inputs_require_actual_sequences_of_valid_names (test_evidence_bundle.EvidenceBundleTests.test_public_domain_inputs_require_actual_sequences_of_valid_names) ... ok\ntest_raw_content_hash_change_is_detected_with_valid_crc_and_wire_hash (test_evidence_bundle.EvidenceBundleTests.test_raw_content_hash_change_is_detected_with_valid_crc_and_wire_hash) ... ok\ntest_reader_failure_has_no_cached_green_fallback (test_evidence_bundle.EvidenceBundleTests.test_reader_failure_has_no_cached_green_fallback) ... ok\ntest_reader_return_values_cannot_invent_acceptance (test_evidence_bundle.EvidenceBundleTests.test_reader_return_values_cannot_invent_acceptance) ... ok\ntest_returned_records_and_common_do_not_mutate_originals (test_evidence_bundle.EvidenceBundleTests.test_returned_records_and_common_do_not_mutate_originals) ... ok\ntest_same_fixture_lifetime_cannot_be_stitched_from_another_attempt (test_evidence_bundle.EvidenceBundleTests.test_same_fixture_lifetime_cannot_be_stitched_from_another_attempt) ... ok\ntest_truncated_and_non_zip_bytes_are_refused (test_evidence_bundle.EvidenceBundleTests.test_truncated_and_non_zip_bytes_are_refused) ... ok\ntest_wire_digest_and_complete_extent_are_independent_inputs (test_evidence_bundle.EvidenceBundleTests.test_wire_digest_and_complete_extent_are_independent_inputs) ... ok\ntest_writer_exception_preserves_diagnostics_without_final_index (test_evidence_bundle.EvidenceBundleTests.test_writer_exception_preserves_diagnostics_without_final_index) ... ok\ntest_actual_parser_acceptance_events_and_refusals_match (test_trace_source.FishhatParserDifferentialTests.test_actual_parser_acceptance_events_and_refusals_match) ... ok\ntest_adversarial_growing_search_patterns_have_linear_work (test_trace_source.TraceSourceTests.test_adversarial_growing_search_patterns_have_linear_work) ... ok\ntest_change_during_iteration_and_early_close_are_detected (test_trace_source.TraceSourceTests.test_change_during_iteration_and_early_close_are_detected) ... ok\ntest_full_splitlines_semantics_across_utf8_and_crlf_boundaries (test_trace_source.TraceSourceTests.test_full_splitlines_semantics_across_utf8_and_crlf_boundaries) ... ok\ntest_growing_suffix_extent_does_not_repeat_large_copies (test_trace_source.TraceSourceTests.test_growing_suffix_extent_does_not_repeat_large_copies) ... ok\ntest_invalid_configuration_and_arguments_fail (test_trace_source.TraceSourceTests.test_invalid_configuration_and_arguments_fail) ... ok\ntest_line_ranges_match_nonnegative_slices (test_trace_source.TraceSourceTests.test_line_ranges_match_nonnegative_slices) ... ok\ntest_many_small_lines_do_not_materialize_the_total_trace (test_trace_source.TraceSourceTests.test_many_small_lines_do_not_materialize_the_total_trace) ... ok\ntest_missing_digest_mismatch_and_incomplete_sources_fail (test_trace_source.TraceSourceTests.test_missing_digest_mismatch_and_incomplete_sources_fail) ... ok\ntest_oversized_single_line_remains_complete (test_trace_source.TraceSourceTests.test_oversized_single_line_remains_complete) ... ok\ntest_prefix_tail_and_search_match_text_operations (test_trace_source.TraceSourceTests.test_prefix_tail_and_search_match_text_operations) ... ok\ntest_read_errors_short_reads_and_use_after_close_fail (test_trace_source.TraceSourceTests.test_read_errors_short_reads_and_use_after_close_fail) ... ok\ntest_reads_are_chunk_bounded_and_independent_of_call_order (test_trace_source.TraceSourceTests.test_reads_are_chunk_bounded_and_independent_of_call_order) ... ok\ntest_same_size_content_change_and_path_replacement_fail (test_trace_source.TraceSourceTests.test_same_size_content_change_and_path_replacement_fail) ... ok\ntest_symlink_and_nonregular_source_are_rejected (test_trace_source.TraceSourceTests.test_symlink_and_nonregular_source_are_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 47 tests in 2.013s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "handoffs/fishhat-native-evidence/experiments.py",
+        "--self-test"
+      ],
+      "elapsed_seconds": 0.13132040300024528,
+      "exit_code": 0,
+      "output": "test_complete_roundtrip_and_encoder_equivalence (__main__.ConfidenceControls.test_complete_roundtrip_and_encoder_equivalence) ... ok\ntest_missing_actor_or_altered_original_refused (__main__.ConfidenceControls.test_missing_actor_or_altered_original_refused) ... ok\ntest_streaming_encoder_still_writes_whole_string_token (__main__.ConfidenceControls.test_streaming_encoder_still_writes_whole_string_token) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.027s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/workspace/scratch/f250614a32bc/fishhat/.venv/bin/ruff",
+        "check",
+        "--select",
+        "E4,E7,E9,F",
+        "handoffs/fishhat-native-evidence"
+      ],
+      "elapsed_seconds": 0.01706161099991732,
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    }
+  ],
+  "scope": "confidence-controls-only",
+  "source_sha256": {
+    "handoffs/fishhat-native-evidence/evidence_bundle.py": "65a0b3d32f05e62e99f499c181691399dec3f2e8e5f847eb427f62d41a72e02f",
+    "handoffs/fishhat-native-evidence/experiments.py": "b28e61452e2f73f5d9dd480aa0a5c05045ac195f31eff558d7640a6002dc4402",
+    "handoffs/fishhat-native-evidence/replay_original.py": "bc5a36c4eba9136141e36083861670c3f7743a5729321647e521994ababd0be7",
+    "handoffs/fishhat-native-evidence/replay_readers.py": "4f89ec4246a01605586767eb1880ccf44f7b7935a6ee1b898fc35358e2951fd2",
+    "handoffs/fishhat-native-evidence/test_evidence_bundle.py": "f597ffa6b2d5203e7d0904e7ecf618d4bc09eb927c61937675f984b953858934",
+    "handoffs/fishhat-native-evidence/test_trace_source.py": "f359c2e21ef58fad0630c1c919fa6fa0d0e65bee702e1e465723e4a676c18ed6",
+    "handoffs/fishhat-native-evidence/trace_source.py": "71640418fa6ff84e49cca5227ed93f899b031ec8138a027f44915844aa0faf80"
+  },
+  "source_unchanged": true
+}

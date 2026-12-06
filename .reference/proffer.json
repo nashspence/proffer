@@ -1,0 +1,135 @@
+{
+  "kind": "handoff",
+  "issue": "https://github.com/nashspence/fishhat/issues/503",
+  "purpose": "Evaluate confidence-tested scope-owned native evidence members and explicit streamed trace access. Preserve complete originals, existing semantic predicates and final shared cleanup. This reference contribution is not Fishhat integration acceptance, native qualification, or a new implementation prerequisite.",
+  "producer": [
+    "OpenAI ChatGPT with independent implementation and review agents"
+  ],
+  "requester": "nashspence",
+  "first_step": "Read handoffs/fishhat-native-evidence/HANDOFF.md, VALIDATION.md and INTEGRATION.md; verify the pinned code and evidence identities; coordinate the first bounded evidence/transport change with Fishhat PR #502 and independently apply current Fishhat integration gates.",
+  "source": {
+    "repository": "nashspence/fishhat",
+    "base": {
+      "ref": "main",
+      "commit": "1021b66bc325ba203d383c9faaf4f4663eafd0d0"
+    },
+    "work_state": "unchanged"
+  },
+  "artifacts": [
+    "handoffs/fishhat-native-evidence/HANDOFF.md",
+    "handoffs/fishhat-native-evidence/VALIDATION.md",
+    "handoffs/fishhat-native-evidence/INTEGRATION.md",
+    "handoffs/fishhat-native-evidence/evidence_bundle.py",
+    "handoffs/fishhat-native-evidence/trace_source.py",
+    "handoffs/fishhat-native-evidence/test_evidence_bundle.py",
+    "handoffs/fishhat-native-evidence/test_trace_source.py",
+    "handoffs/fishhat-native-evidence/experiments.py",
+    "handoffs/fishhat-native-evidence/replay_original.py",
+    "handoffs/fishhat-native-evidence/replay_readers.py",
+    "handoffs/fishhat-native-evidence/evidence/confidence-controls.json",
+    "handoffs/fishhat-native-evidence/evidence/synthetic.json",
+    "handoffs/fishhat-native-evidence/evidence/historical-pack.json",
+    "handoffs/fishhat-native-evidence/evidence/historical-values.json",
+    "handoffs/fishhat-native-evidence/evidence/historical-readers.json",
+    "handoffs/fishhat-native-evidence/evidence/historical-reader-setup-failure.json",
+    "handoffs/fishhat-native-evidence/evidence/historical-reader-order-failure.json",
+    "handoffs/fishhat-native-evidence/evidence/historical-reader-account-context-failure.json"
+  ],
+  "checks": [
+    {
+      "command": "python -m pip install -r requirements-dev.txt && python -m unittest discover -s tests -v",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "Proffer dependencies satisfied; all 3 protocol tests passed. Protocol validation does not establish truth of experiment claims."
+    },
+    {
+      "command": "FISHHAT_CHECKOUT=/absolute/path/to/fishhat-at-1021b66 PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s handoffs/fishhat-native-evidence -p test_*.py -v",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "47 controls passed, no skips: 32 bundle and 15 trace-access tests, including actual parser differential and deterministic suffix/search work controls."
+    },
+    {
+      "command": "python handoffs/fishhat-native-evidence/experiments.py --self-test",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "3 harness self-tests passed."
+    },
+    {
+      "command": "python handoffs/fishhat-native-evidence/experiments.py --fishhat /absolute/path/to/fishhat-at-1021b66 --mib 4 16 64 --actors 1 16 --repeat 2 --output handoffs/fishhat-native-evidence/evidence/synthetic.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "36 isolated observations; complete semantic/original-byte equality; source hashes stable; actual fixture/output cleanup. Compression differs from JSON baselines; no equal-work elapsed-time claim."
+    },
+    {
+      "command": "python handoffs/fishhat-native-evidence/replay_original.py pack --archive /absolute/path/to/pinned-original.zip --directory /absolute/path/to/new-workspace",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "Verified exact historical archive; imported 2,044,861,806 JSON bytes and retained 181 trace-original fields containing 1,611,480,283 bytes."
+    },
+    {
+      "command": "python handoffs/fishhat-native-evidence/replay_original.py verify --directory /absolute/path/to/workspace --output historical-values.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "All six partition typed-value/original-byte fingerprints match, with complete integrity and final file-custody checks. This is representation equality, not native semantic acceptance."
+    },
+    {
+      "command": "locked-fishhat-python handoffs/fishhat-native-evidence/replay_readers.py --directory /absolute/path/to/workspace --source /absolute/path/to/fishhat-at-c1c42b7 --output historical-readers.json",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "Three unchanged historical observation readers passed, including nested publication/process/fence and paired owner-identity reader. Foreign-scope controls refused. Source-defined context/order reconstruction and three earlier setup failures are documented. No actor/network operations occurred."
+    },
+    {
+      "command": "Compile all supplied Python sources with compile(..., mode=\"exec\"); ruff check --select E4,E7,E9,F handoffs/fishhat-native-evidence",
+      "result": "passed",
+      "source": {
+        "kind": "worktree",
+        "details": "Proffer base 2ce5e15c3191fcdc2be70213c0170f57c852a883 plus the supplied reference files. Exact code hashes appear in evidence/confidence-controls.json and each experiment result; the owning issue records the final publication identity. Inspected Fishhat base 1021b66bc325ba203d383c9faaf4f4663eafd0d0; historical originals/readers c1c42b7cb47c7ea2ed767808ea0075ba3b3d9a67."
+      },
+      "environment": "Linux x86_64 kernel 6.18.64, glibc 2.41; CPython 3.12.16. Historical readers use locked Fishhat dependencies and explicitly imported source c1c42b7; exact per-run identities are retained in evidence.",
+      "notes": "Seven Python sources compiled without bytecode writes; selected static checks passed."
+    },
+    {
+      "command": "Complete current-source Fishhat unit, native integration, production-performance and release qualification",
+      "result": "not-run",
+      "reason": "The user explicitly requested a confidence-tested non-authoritative Proffer handoff. Fishhat is unedited; no fresh native actor or claimed native profile was exercised. Current acceptance and release rules remain with the receiving integration."
+    }
+  ],
+  "limitations": [
+    "Executable reference implementation and integration map, not a completed or merge-ready Fishhat patch.",
+    "Historical evidence and readers are pinned to c1c42b7, distinct from the inspected 1021b66 source; no fresh native qualification or current resource/authority custody is established.",
+    "The semantic replay does not rerun all 37 historical prerequisite scopes and contains none of the later 71 journal-writer cases.",
+    "The old exit-255 cause is not established; OOM remains unproved and failed native cohorts remain failed.",
+    "Legacy read_text and unchanged native readers still materialize selected originals. Complete parser normalization and actor-map migration remain integration work; compact metadata, largest lines and requested results retain explicit memory costs.",
+    "Full integration growth conformance and guest compression placement are unqualified. Repeated queries must not introduce multiplied full-file scans; all observations remain advisory.",
+    "No VM/job split, independent-attempt acceptance, cross-commit proof reuse, weaker sealed-byte verification or changed production budget is implemented.",
+    "Large historical archives are external experiment inputs identified by complete hashes; GitHub artifact availability may expire. Raw small experiment results and source-bound reproduction code are retained in this branch."
+  ]
+}
